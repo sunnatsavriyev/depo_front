@@ -19,8 +19,10 @@ import {
 import Loading from "@/components/loading/loading";
 import { toast, Toaster } from "sonner";
 import GoBack from "@/components/GoBack";
+import { useLanguage } from "@/context/language-context";
 
 export default function EhtiyotDetail() {
+  const { t } = useLanguage();
   const [isAddModal, SetIsAddModal] = useState(false);
   const [formAdd] = Form.useForm();
   const { id } = useParams();
@@ -73,14 +75,14 @@ export default function EhtiyotDetail() {
     try {
       if (values.miqdor > 0) {
         await addEhtiyotFetail({ id, formData }).unwrap();
-        toast.success("Ehtiyot qism miqdori muvaffaqiyatli qo‘shildi!");
+        toast.success(t("ehtiyotQismDetail.toasts.addSuccess"));
       } else {
-        toast.warning("Miqdor 0 dan katta bo'lishi kerak!");
+        toast.warning(t("ehtiyotQismDetail.toasts.warning"));
       }
       SetIsAddModal(false);
       formAdd.resetFields();
     } catch (err) {
-      toast.error(err?.data?.message || "Xatolik yuz berdi!");
+      toast.error(err?.data?.message || t("ehtiyotQismDetail.toasts.addError"));
     }
   };
 
@@ -90,14 +92,14 @@ export default function EhtiyotDetail() {
 
   const columns = [
     {
-      title: "ID",
+      title: t("ehtiyotQismDetail.columns.id"),
       dataIndex: "id",
       key: "id",
       width: 80,
       sorter: (a, b) => a.id - b.id,
     },
     {
-      title: "Miqdori",
+      title: t("ehtiyotQismDetail.columns.quantity"),
       // dataIndex: "miqdor",
       key: "nomenklatura_raqami",
       width: 150,
@@ -112,7 +114,7 @@ export default function EhtiyotDetail() {
       ),
     },
     {
-      title: "Yaratuvchi",
+      title: t("ehtiyotQismDetail.columns.creator"),
       key: "created_by",
       width: 100,
       render: (_, record) => (
@@ -124,7 +126,7 @@ export default function EhtiyotDetail() {
       ),
     },
     {
-      title: "Yaratilgan sana",
+      title: t("ehtiyotQismDetail.columns.createdAt"),
       dataIndex: "created_at",
       key: "created_at",
       width: 200,
@@ -157,7 +159,7 @@ export default function EhtiyotDetail() {
                 confirm(); // filterni qo‘llash
               }}
             >
-              Qidirish
+              {t("ehtiyotQismDetail.filter.search")}
             </a>
             <a
               onClick={() => {
@@ -165,7 +167,7 @@ export default function EhtiyotDetail() {
                 confirm();
               }}
             >
-              Tozalash
+              {t("ehtiyotQismDetail.filter.clear")}
             </a>
           </div>
         </div>
@@ -188,7 +190,7 @@ export default function EhtiyotDetail() {
           <div className="flex items-center gap-4 justify-center">
             <GoBack />
             <h1 className="text-3xl font-bold text-gray-900">
-              Ehtiyot qism nomi: {data.ehtiyotqism_nomi}
+              {t("ehtiyotQismDetail.pageTitle")} {data.ehtiyotqism_nomi}
             </h1>
           </div>
           <Button
@@ -197,7 +199,7 @@ export default function EhtiyotDetail() {
             icon={<PlusOutlined />}
             onClick={handeModal}
           >
-            Qo'shish
+            {t("ehtiyotQismDetail.addButton")}
           </Button>
         </div>
 
@@ -215,7 +217,11 @@ export default function EhtiyotDetail() {
               total: pagination.total,
               pageSizeOptions: ["5", "10", "20", "50"],
               showTotal: (total, range) =>
-                `${range[0]}-${range[1]} dan jami ${total} ta`,
+                t("common.pagination.showTotal", {
+                  from: range[0],
+                  to: range[1],
+                  total,
+                }),
             }}
             onChange={handleTableChange}
             scroll={{ x: 1200 }}
@@ -226,10 +232,10 @@ export default function EhtiyotDetail() {
                   description={
                     <div className="text-center py-8">
                       <h3 className="text-lg font-medium text-gray-900 mb-2">
-                        Hech narsa topilmadi
+                        {t("common.emptyTitle")}
                       </h3>
                       <p className="text-gray-500">
-                        Hozircha ma'lumotlar mavjud emas
+                        {t("common.emptyDescription")}
                       </p>
                     </div>
                   }
@@ -243,29 +249,29 @@ export default function EhtiyotDetail() {
 
       {/* View Modal */}
       <Modal
-        title="Ehtiyot qism miqdorini qo'shish"
+        title={t("ehtiyotQismDetail.modal.title")}
         open={isAddModal}
         onCancel={() => {
           SetIsAddModal(false);
           formAdd.resetFields();
         }}
-        okText="Saqlash"
-        cancelText="Bekor qilish"
+        okText={t("ehtiyotQismDetail.modal.save")}
+        cancelText={t("ehtiyotQismDetail.modal.cancel")}
         width={600}
         onOk={() => formAdd.submit()}
       >
         <Form form={formAdd} layout="vertical" onFinish={handleSubmit}>
           <Form.Item
             name="miqdor"
-            label="Ehtiyot qism miqdori"
+            label={t("ehtiyotQismDetail.form.quantityLabel")}
             rules={[
               {
                 required: true,
-                message: "Ehtiyot qism miqdorini kiritish majburiy!",
+                message: t("ehtiyotQismDetail.form.quantityRequired"),
               },
             ]}
           >
-            <Input placeholder="Ehtiyor qism miqdorini yozing..." />
+            <Input placeholder={t("ehtiyotQismDetail.form.quantityPlaceholder")} />
           </Form.Item>
         </Form>
       </Modal>

@@ -32,7 +32,9 @@ import dayjs from "dayjs";
 import { Check, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast, Toaster } from "sonner";
+import { useLanguage } from "@/context/language-context";
 export default function TamirlashTuri() {
+  const { t } = useLanguage();
   const [isEditModal, setIsEditModal] = useState(false);
   const [editingDepo, setEditingDepo] = useState(null); // tahrir qilinayotgan depo
   const [formEdit] = Form.useForm();
@@ -97,12 +99,12 @@ export default function TamirlashTuri() {
     formData.append("akt_check", values.akt_check);
     try {
       await addtarkib(formData).unwrap();
-      toast.success("Ta'mit turi muvaffaqiyatli qo‘shildi!");
+      toast.success(t("tamirlashTuri.toasts.addSuccess"));
       SetIsAddModal(false);
       formAdd.resetFields();
     } catch (err) {
       console.error("Xato:", err);
-      toast.error("Xatolik yuz berdi!");
+      toast.error(t("tamirlashTuri.toasts.addError"));
     }
   };
   const handleDelete = async (tarkib) => {
@@ -110,7 +112,7 @@ export default function TamirlashTuri() {
       await deleteDep(tarkib.id).unwrap();
     } catch (err) {
       console.error(err);
-      toast.error("Xatolik yuz berdi!");
+      toast.error(t("tamirlashTuri.toasts.deleteError"));
     }
   };
   if (isLoading || load || loadders || loadder) {
@@ -121,9 +123,9 @@ export default function TamirlashTuri() {
     );
   }
   const Vaqt_Choices = [
-    { value: "soat", label: "Soat" },
-    { value: "kun", label: "Kun" },
-    { value: "oy", label: "Oy" },
+    { value: "soat", label: t("tamirlashTuri.timeChoices.soat") },
+    { value: "kun", label: t("tamirlashTuri.timeChoices.kun") },
+    { value: "oy", label: t("tamirlashTuri.timeChoices.oy") },
   ];
   if (errr) {
     toast.error(errr);
@@ -133,7 +135,7 @@ export default function TamirlashTuri() {
 
     return (
       <div>
-        <h3>Xato yuz berdi</h3>
+        <h3>{t("tamirlashTuri.toasts.addError")}</h3>
         <pre>{JSON.stringify(error, null, 2)}</pre>
       </div>
     );
@@ -155,20 +157,20 @@ export default function TamirlashTuri() {
   };
   const columns = [
     {
-      title: "ID",
+      title: t("tamirlashTuri.columns.id"),
       dataIndex: "id",
       key: "id",
       width: 80,
       sorter: (a, b) => a.id - b.id,
     },
     {
-      title: "Ta'mir nomi",
+      title: t("tamirlashTuri.columns.name"),
       key: "tamir_nomi",
       dataIndex: "tamir_nomi",
       width: 100,
     },
     {
-      title: "Tarkib turi",
+      title: t("tamirlashTuri.columns.stockType"),
       key: "tarkib_turi",
       width: 250,
       render: (_, record) => (
@@ -176,7 +178,7 @@ export default function TamirlashTuri() {
       ),
     },
     {
-      title: "Ta'mirlash davomiyligi",
+      title: t("tamirlashTuri.columns.duration"),
       dataIndex: "tamirlanish_miqdori",
       key: "tamirlanish_miqdori",
       width: 180,
@@ -187,13 +189,13 @@ export default function TamirlashTuri() {
       ),
     },
     {
-      title: "Ta'mirlash davri (km)",
+      title: t("tamirlashTuri.columns.period"),
       dataIndex: "tamirlash_davri",
       key: "tamirlash_davri",
       width: 150,
     },
     {
-      title: "Akt qo'shish holati",
+      title: t("tamirlashTuri.columns.aktStatus"),
       dataIndex: "akt_check",
       key: "akt_check",
       width: 180,
@@ -214,7 +216,7 @@ export default function TamirlashTuri() {
       ),
     },
     {
-      title: "Yaratuvchi",
+      title: t("tamirlashTuri.columns.creator"),
       key: "created_by",
       width: 100,
       render: (_, record) => (
@@ -226,7 +228,7 @@ export default function TamirlashTuri() {
       ),
     },
     {
-      title: "Yaratilgan sana",
+      title: t("tamirlashTuri.columns.createdAt"),
       dataIndex: "created_at",
       key: "created_at",
       width: 150,
@@ -239,13 +241,13 @@ export default function TamirlashTuri() {
       sorter: (a, b) => dayjs(a.created_at).unix() - dayjs(b.created_at).unix(),
     },
     {
-      title: "Amallar",
+      title: t("tamirlashTuri.columns.actions"),
       key: "actions",
       width: 150,
       fixed: "right",
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="Tahrirlash">
+          <Tooltip title={t("tamirlashTuri.tooltips.edit")}>
             <Button
               type="text"
               icon={<EditOutlined />}
@@ -253,7 +255,7 @@ export default function TamirlashTuri() {
               onClick={() => handleEdit(record)}
             />
           </Tooltip>
-          <Tooltip title="O'chirish">
+          <Tooltip title={t("tamirlashTuri.tooltips.delete")}>
             <Button
               type="text"
               icon={<DeleteOutlined />}
@@ -273,11 +275,11 @@ export default function TamirlashTuri() {
         <div className="p-4 border-b border-gray-200 w-full flex justify-between items-center">
           <div className="flex items-center gap-4 justify-center">
             <h1 className="text-3xl font-bold text-gray-900">
-              Ta'mirlash turini ro'yxatga olish
+              {t("tamirlashTuri.pageTitle")}
             </h1>
           </div>
           <Input.Search
-            placeholder="Tarkib raqami bo‘yicha qidirish..."
+            placeholder={t("tamirlashTuri.searchPlaceholder")}
             allowClear
             onSearch={(value) => {
               setPagination((prev) => ({ ...prev, current: 1 })); // 1-sahifaga qaytamiz
@@ -293,7 +295,7 @@ export default function TamirlashTuri() {
               loading={ehtihoyFetching}
               onClick={handlepdf}
             >
-              Export PDF
+              {t("tamirlashTuri.exportPdf")}
             </Button>
             <Button
               variant="solid"
@@ -302,7 +304,7 @@ export default function TamirlashTuri() {
               loading={isFetching}
               onClick={handleExport}
             >
-              Export Excel
+              {t("tamirlashTuri.exportExcel")}
             </Button>
             <Button
               variant="solid"
@@ -310,7 +312,7 @@ export default function TamirlashTuri() {
               icon={<PlusOutlined />}
               onClick={handleAdd}
             >
-              Qo'shish
+              {t("tamirlashTuri.addButton")}
             </Button>
           </div>
         </div>
@@ -328,7 +330,11 @@ export default function TamirlashTuri() {
               pageSize: pagination.pageSize,
               total: pagination.total,
               showTotal: (total, range) =>
-                `${range[0]}-${range[1]} dan jami ${total} ta`,
+                t("common.pagination.showTotal", {
+                  from: range[0],
+                  to: range[1],
+                  total,
+                }),
             }}
             onChange={handleTableChange}
             scroll={{ x: 1200 }}
@@ -339,10 +345,10 @@ export default function TamirlashTuri() {
                   description={
                     <div className="text-center py-8">
                       <h3 className="text-lg font-medium text-gray-900 mb-2">
-                        Hech narsa topilmadi
+                        {t("common.emptyTitle")}
                       </h3>
                       <p className="text-gray-500">
-                        Hozircha ma'lumotlar mavjud emas
+                        {t("common.emptyDescription")}
                       </p>
                     </div>
                   }
@@ -355,11 +361,11 @@ export default function TamirlashTuri() {
       </div>
       {/* Edit Modal */}
       <Modal
-        title="Ta'mirlash turini tahrirlash"
+        title={t("tamirlashTuri.modals.editTitle")}
         open={isEditModal}
         onCancel={() => setIsEditModal(false)}
-        okText="Saqlash"
-        cancelText="Bekor qilish"
+        okText={t("tamirlashTuri.modals.save")}
+        cancelText={t("tamirlashTuri.modals.cancel")}
         onOk={() => formEdit.submit()} // OK bosilganda form submit bo‘ladi
       >
         <Form
@@ -374,65 +380,65 @@ export default function TamirlashTuri() {
             formData.append("akt_check", values.akt_check);
             try {
               await updateDepo({ id: editingDepo.id, data: formData }).unwrap();
-              toast.success("Tamirlash turi muvaffaqiyatli tahrirlandi!");
+              toast.success(t("tamirlashTuri.toasts.editSuccess"));
               setIsEditModal(false);
             } catch (err) {
               console.error(err);
-              toast.error("Xatolik yuz berdi!");
+              toast.error(t("tamirlashTuri.toasts.editError"));
             }
           }}
         >
           <Form.Item
             name="tamir_nomi"
-            label="Ta'mir nomi"
+            label={t("tamirlashTuri.form.nameLabel")}
             rules={[
-              { required: true, message: "Ehtiyot qism nomi yozish majburiy!" },
+              { required: true, message: t("tamirlashTuri.form.nameRequired") },
             ]}
           >
-            <Input placeholder="Ehtiyot qism nomini yozing..." />
+            <Input placeholder={t("tamirlashTuri.form.editNamePlaceholder")} />
           </Form.Item>
 
           <Form.Item
             name="tamirlash_davri"
-            label="Ta'mirlash davri (km)"
+            label={t("tamirlashTuri.form.periodLabel")}
             rules={[
               {
                 required: true,
-                message: "Ta'mirlash davrini kiritish majburiy!",
+                message: t("tamirlashTuri.form.periodRequired"),
               },
             ]}
           >
-            <Input placeholder="Ta'mirlash davrini yozing..." />
+            <Input placeholder={t("tamirlashTuri.form.periodPlaceholder")} />
           </Form.Item>
 
           <Form.Item
             name="tamirlanish_miqdori"
-            label="Ta'mirlash davomiyligi vaqti"
+            label={t("tamirlashTuri.form.durationAmountLabel")}
             rules={[
               {
                 required: true,
-                message: "Ta'mirlash davomiylig vaqtini kiritish majburiy!",
+                message: t("tamirlashTuri.form.durationAmountRequired"),
               },
             ]}
           >
             <InputNumber
               min={1}
               style={{ width: "100%" }}
-              placeholder="Ta'mirlash davomiyligi vaqtini yozing..."
+              placeholder={t("tamirlashTuri.form.durationAmountPlaceholder")}
             />
           </Form.Item>
 
           <Form.Item
             name="tamirlanish_vaqti"
-            label="Ta'mirlash davomiyligi vaqti"
+            label={t("tamirlashTuri.form.durationUnitLabel")}
             rules={[
               {
                 required: true,
-                message: "Ta'mir davomiyligini kiritish majburiy!",
+                message: t("tamirlashTuri.form.durationUnitRequired"),
               },
             ]}
           >
-            <Select placeholder="Vaqtni tanlang">
+            <Select placeholder={t("tamirlashTuri.form.durationUnitPlaceholder")}>
               {Vaqt_Choices.map((item) => (
                 <Option key={item.value} value={item.value}>
                   {item.label}
@@ -443,15 +449,15 @@ export default function TamirlashTuri() {
 
           <Form.Item
             name="tarkib_turi"
-            label="Tarkib turi"
+            label={t("tamirlashTuri.form.stockTypeLabel")}
             rules={[
               {
                 required: true,
-                message: "Tarkib turini kiritish majburiy!",
+                message: t("tamirlashTuri.form.stockTypeRequired"),
               },
             ]}
           >
-            <Select placeholder="Tarkib turini tanlang">
+            <Select placeholder={t("tamirlashTuri.form.stockTypePlaceholder")}>
               <Option value="Moskva(81-765,766,767)">
                 Moskva(81 - 765, 766, 767)
               </Option>
@@ -462,86 +468,86 @@ export default function TamirlashTuri() {
           </Form.Item>
           <Form.Item
             name="akt_check"
-            label="Siz bu ta'mir turiga akt yuklaysizmi?"
+            label={t("tamirlashTuri.form.aktLabel")}
             rules={[
               {
                 required: true,
-                message: "Iltimos, javobni tanlang!",
+                message: t("tamirlashTuri.form.aktRequired"),
               },
             ]}
           >
             <Radio.Group>
-              <Radio value={true}>Ha</Radio>
-              <Radio value={false}>Yo‘q</Radio>
+              <Radio value={true}>{t("tamirlashTuri.form.aktYes")}</Radio>
+              <Radio value={false}>{t("tamirlashTuri.form.aktNo")}</Radio>
             </Radio.Group>
           </Form.Item>
         </Form>
       </Modal>
       {/* View Modal */}
       <Modal
-        title="Ta'mirlash turini qo'shish"
+        title={t("tamirlashTuri.modals.addTitle")}
         open={isAddModal}
         onCancel={() => {
           SetIsAddModal(false);
           formAdd.resetFields();
         }}
-        okText="Saqlash"
-        cancelText="Bekor qilish"
+        okText={t("tamirlashTuri.modals.save")}
+        cancelText={t("tamirlashTuri.modals.cancel")}
         width={600}
         onOk={() => formAdd.submit()}
       >
         <Form form={formAdd} layout="vertical" onFinish={handleSubmit}>
           <Form.Item
             name="tamir_nomi"
-            label="Ta'mirlash nomi"
+            label={t("tamirlashTuri.form.nameLabel")}
             rules={[
-              { required: true, message: "Ta'mirlash nomi yozish majburiy!" },
+              { required: true, message: t("tamirlashTuri.form.nameRequired") },
             ]}
           >
-            <Input placeholder="Ta'mirlash nomini yozing..." />
+            <Input placeholder={t("tamirlashTuri.form.editNamePlaceholder")} />
           </Form.Item>
 
           <Form.Item
             name="tamirlash_davri"
-            label="Ta'mirlash davriyligi (km)"
+            label={t("tamirlashTuri.form.periodLabel")}
             rules={[
               {
                 required: true,
-                message: "Ta'mirlash davriyligini kiritish majburiy!",
+                message: t("tamirlashTuri.form.periodRequired"),
               },
             ]}
           >
-            <Input placeholder="Ta'mirlash davriyligini yozing..." />
+            <Input placeholder={t("tamirlashTuri.form.periodPlaceholder")} />
           </Form.Item>
 
           <Form.Item
             name="tamirlanish_miqdori"
-            label="Ta'mirlash davomiyligi"
+            label={t("tamirlashTuri.form.durationAmountLabel")}
             rules={[
               {
                 required: true,
-                message: "Ta'mirlash davomiyligini kiritish majburiy!",
+                message: t("tamirlashTuri.form.durationAmountRequired"),
               },
             ]}
           >
             <InputNumber
               min={1}
               style={{ width: "100%" }}
-              placeholder="Ta'mirlash davomiyligini yozing..."
+              placeholder={t("tamirlashTuri.form.durationAmountPlaceholder")}
             />
           </Form.Item>
 
           <Form.Item
             name="tamirlanish_vaqti"
-            label="Ta'mirlash davomiyligi vaqti"
+            label={t("tamirlashTuri.form.durationUnitLabel")}
             rules={[
               {
                 required: true,
-                message: "Ta'mir davomiyligini kiritish majburiy!",
+                message: t("tamirlashTuri.form.durationUnitRequired"),
               },
             ]}
           >
-            <Select placeholder="Vaqtni tanlang">
+            <Select placeholder={t("tamirlashTuri.form.durationUnitPlaceholder")}>
               {Vaqt_Choices.map((item) => (
                 <Option key={item.value} value={item.value}>
                   {item.label}
@@ -551,15 +557,15 @@ export default function TamirlashTuri() {
           </Form.Item>
           <Form.Item
             name="tarkib_turi"
-            label="Tarkib turi"
+            label={t("tamirlashTuri.form.stockTypeLabel")}
             rules={[
               {
                 required: true,
-                message: "Tarkib turini kiritish majburiy!",
+                message: t("tamirlashTuri.form.stockTypeRequired"),
               },
             ]}
           >
-            <Select placeholder="Tarkib turini tanlang">
+            <Select placeholder={t("tamirlashTuri.form.stockTypePlaceholder")}>
               <Option value="Moskva(81-765,766,767)">
                 Moskva(81 - 765, 766, 767)
               </Option>
@@ -570,17 +576,17 @@ export default function TamirlashTuri() {
           </Form.Item>
           <Form.Item
             name="akt_check"
-            label="Siz bu ta'mir turiga akt yuklaysizmi?"
+            label={t("tamirlashTuri.form.aktLabel")}
             rules={[
               {
                 required: true,
-                message: "Iltimos, javobni tanlang!",
+                message: t("tamirlashTuri.form.aktRequired"),
               },
             ]}
           >
             <Radio.Group>
-              <Radio value={true}>Ha</Radio>
-              <Radio value={false}>Yo‘q</Radio>
+              <Radio value={true}>{t("tamirlashTuri.form.aktYes")}</Radio>
+              <Radio value={false}>{t("tamirlashTuri.form.aktNo")}</Radio>
             </Radio.Group>
           </Form.Item>
         </Form>

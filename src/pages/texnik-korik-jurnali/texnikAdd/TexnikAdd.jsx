@@ -36,7 +36,9 @@ import dayjs from "dayjs";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast, Toaster } from "sonner";
+import { useLanguage } from "@/context/language-context";
 export default function TexnikAdd() {
+  const { t } = useLanguage();
   const [tamirdatas, setTamirDatas] = useState(null);
   const [formAdd] = Form.useForm();
   const [yakunlashChecked, setYakunlashChecked] = useState(false);
@@ -140,7 +142,7 @@ export default function TexnikAdd() {
 
       await addTexnik(formData).unwrap();
 
-      toast.success("Texnik muvaffaqiyatli qo‘shildi!");
+      toast.success(t("korikJournal.texnik.toasts.successAdded"));
       SetIsAddModal(false);
       formAdd.resetFields();
       setYakunlashChecked(false);
@@ -172,7 +174,7 @@ export default function TexnikAdd() {
       };
 
       await addTexnik(payload).unwrap();
-      toast.success("Texnik muvaffaqiyatli qo‘shildi!");
+      toast.success(t("korikJournal.texnik.toasts.successAdded"));
       SetIsAddModal(false);
       formAdd.resetFields();
     } catch (err) {
@@ -233,7 +235,7 @@ export default function TexnikAdd() {
   );
   const columns = [
     {
-      title: "№",
+      title: t("korikJournal.columns.number"),
       dataIndex: "index",
       key: "index",
       align: "center",
@@ -241,7 +243,7 @@ export default function TexnikAdd() {
       render: (_, __, index) => <strong>{index + 1}</strong>,
     },
     {
-      title: "Tarkib nomi",
+      title: t("korikJournal.columns.tarkibName"),
       key: "depo",
       width: 150,
       render: (_, record) => (
@@ -255,7 +257,7 @@ export default function TexnikAdd() {
         `${a.depo} ${a.depo}`.localeCompare(`${b.depo} ${b.depo}`),
     },
     {
-      title: "Tamir turi",
+      title: t("korikJournal.columns.tamirType"),
       dataIndex: "tamir_turi_nomi",
       key: "tamir_turi_nomi",
       width: 100,
@@ -268,7 +270,7 @@ export default function TexnikAdd() {
       onFilter: (value, record) => record.tamir_turi_nomi === value,
     },
     {
-      title: "Tarkib holati",
+      title: t("korikJournal.columns.tarkibStatus"),
       dataIndex: "status",
       key: "status",
       width: 100,
@@ -299,19 +301,18 @@ export default function TexnikAdd() {
           }}
         >
           {record.status === "Nosozlikda"
-            ? "Nosozlikda"
+            ? t("harakatTarkibiHaqida.status.defective")
             : record.status === "Soz_holatda"
-            ? "Soz holatda"
+            ? t("harakatTarkibiHaqida.status.operational")
             : record.status === "Texnik_korikda"
-            ? "Texnik ko'rikda"
-            : "-"}{" "}
-          {/* default */}
+            ? t("korikJournal.status.inspection")
+            : "-"}
         </span>
       ),
     },
 
     {
-      title: "Kirgan vaqti",
+      title: t("korikJournal.columns.enteredAt"),
       key: "created_at",
       width: 100,
       render: (_, record) => (
@@ -324,7 +325,7 @@ export default function TexnikAdd() {
     },
 
     {
-      title: "Yaratuvchi",
+      title: t("korikJournal.columns.creator"),
       key: "created_by",
       width: 100,
       render: (_, record) => (
@@ -336,7 +337,7 @@ export default function TexnikAdd() {
       ),
     },
     {
-      title: "Yaratilgan sana",
+      title: t("korikJournal.columns.createdAt"),
       dataIndex: "created_at",
       key: "created_at",
       width: 100,
@@ -349,13 +350,13 @@ export default function TexnikAdd() {
       sorter: (a, b) => dayjs(a.created_at).unix() - dayjs(b.created_at).unix(),
     },
     {
-      title: "Ko'rish",
+      title: t("korikJournal.columns.view"),
       key: "actions",
       width: 50,
       fixed: "right",
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="Batafsil ko'rish">
+          <Tooltip title={t("korikJournal.tooltips.viewDetails")}>
             <Button
               type="text"
               icon={<EyeFilled />}
@@ -374,11 +375,11 @@ export default function TexnikAdd() {
         <div className="p-4 border-b border-gray-200 w-full flex justify-between items-center">
           <div className="flex items-center gap-4 justify-center">
             <h1 className="text-3xl font-bold text-gray-900">
-              Texnik ko'rikni ro'yxatga olish
+              {t("korikJournal.pageTitles.texnikList")}
             </h1>
           </div>
           <Input.Search
-            placeholder="Tarkib raqami bo‘yicha qidirish..."
+            placeholder={t("korikJournal.texnik.searchPlaceholder")}
             allowClear
             onSearch={(value) => {
               setPagination((prev) => ({ ...prev, current: 1 })); // 1-sahifaga qaytamiz
@@ -394,7 +395,7 @@ export default function TexnikAdd() {
               loading={ehtihoyFetching}
               onClick={handlepdf}
             >
-              Export PDF
+              {t("korikJournal.buttons.exportPdf")}
             </Button>
             <Button
               variant="solid"
@@ -403,7 +404,7 @@ export default function TexnikAdd() {
               loading={isFetching}
               onClick={handleExport}
             >
-              Export Excel
+              {t("korikJournal.buttons.exportExcel")}
             </Button>
             <Button
               variant="solid"
@@ -411,7 +412,7 @@ export default function TexnikAdd() {
               icon={<PlusOutlined />}
               onClick={handleAdd}
             >
-              Qo'shish
+              {t("korikJournal.buttons.add")}
             </Button>
           </div>
         </div>
@@ -430,7 +431,11 @@ export default function TexnikAdd() {
               total: data?.results?.length,
               pageSizeOptions: ["5", "10", "20", "50"],
               showTotal: (total, range) =>
-                `${range[0]}-${range[1]} dan jami ${total} ta`,
+                t("common.pagination.showTotal", {
+                  from: range[0],
+                  to: range[1],
+                  total,
+                }),
               onChange: (page, pageSize) => {
                 setPagination({ current: page, pageSize });
               },
@@ -443,10 +448,10 @@ export default function TexnikAdd() {
                   description={
                     <div className="text-center py-8">
                       <h3 className="text-lg font-medium text-gray-900 mb-2">
-                        Hech narsa topilmadi
+                        {t("common.emptyTitle")}
                       </h3>
                       <p className="text-gray-500">
-                        Hozircha ma'lumotlar mavjud emas
+                        {t("common.emptyDescription")}
                       </p>
                     </div>
                   }
@@ -460,7 +465,7 @@ export default function TexnikAdd() {
 
       {/* add Modal */}
       <Modal
-        title="Texnik qo'shish"
+        title={t("korikJournal.modals.texnikAdd")}
         open={isAddModal}
         onCancel={() => {
           SetIsAddModal(false);
@@ -471,7 +476,7 @@ export default function TexnikAdd() {
         footer={[
           !yakunlashChecked ? (
             <Button key="save" type="primary" onClick={() => formAdd.submit()}>
-              Saqlash
+              {t("korikJournal.buttons.save")}
             </Button>
           ) : (
             <Button
@@ -480,11 +485,11 @@ export default function TexnikAdd() {
               danger
               onClick={() => formAdd.submit()}
             >
-              Yakunlash
+              {t("korikJournal.buttons.finish")}
             </Button>
           ),
           <Button key="cancel" onClick={() => SetIsAddModal(false)}>
-            Bekor qilish
+            {t("korikJournal.buttons.cancel")}
           </Button>,
         ]}
       >
@@ -496,11 +501,16 @@ export default function TexnikAdd() {
           {/* Tarkib */}
           <Form.Item
             name="tarkib"
-            label="Tarkib raqami kiriting"
-            rules={[{ required: true, message: "Tarkib raqamini kiriting!" }]}
+            label={t("korikJournal.texnik.form.stockNumberLabel")}
+            rules={[
+              {
+                required: true,
+                message: t("korikJournal.texnik.form.stockNumberRequired"),
+              },
+            ]}
           >
             <Select
-              placeholder="Tarkib raqamini tanlang"
+              placeholder={t("korikJournal.texnik.form.stockNumberPlaceholder")}
               showSearch
               optionFilterProp="label"
               filterOption={(input, option) =>
@@ -516,18 +526,26 @@ export default function TexnikAdd() {
           {/* Ta'mir turi */}
           <Form.Item
             name="tamir_turi"
-            label="Ta'mir turini tanlang"
-            rules={[{ required: true, message: "Tamir turini tanlash shart!" }]}
+            label={t("korikJournal.texnik.form.tamirTypeLabel")}
+            rules={[
+              {
+                required: true,
+                message: t("korikJournal.texnik.form.tamirTypeRequired"),
+              },
+            ]}
           >
             <Select
-              placeholder="Ta'mir turini tanlang"
+              placeholder={t("korikJournal.texnik.form.tamirTypePlaceholder")}
               showSearch
               onChange={(value, option) => {
                 const tamirData = option.item;
                 setTamirDatas(tamirData);
               }}
               rules={[
-                { required: true, message: "Tamir turini tanlash shart!" },
+                {
+                  required: true,
+                  message: t("korikJournal.texnik.form.tamirTypeRequired"),
+                },
               ]}
             >
               {dataTamir?.results?.map((item) => (
@@ -541,17 +559,28 @@ export default function TexnikAdd() {
           {/* Kamchiliklar */}
           <Form.Item
             name="kamchiliklar_haqida"
-            label="Kamchiliklar haqida"
-            rules={[{ required: true, message: "Kamchiliklarni kiriting!" }]}
+            label={t("korikJournal.texnik.form.issuesAboutLabel")}
+            rules={[
+              {
+                required: true,
+                message: t("korikJournal.texnik.form.issuesAboutRequired"),
+              },
+            ]}
           >
-            <Input.TextArea rows={3} placeholder="Kamchiliklarni yozing..." />
+            <Input.TextArea
+              rows={3}
+              placeholder={t("korikJournal.texnik.form.issuesAboutPlaceholder")}
+            />
           </Form.Item>
 
           {/* Ehtiyot qismlar */}
-          <Form.Item name="ehtiyot_qismlar" label="Ehtiyot qismlarni tanlang">
+          <Form.Item
+            name="ehtiyot_qismlar"
+            label={t("korikJournal.texnik.form.ehtiyotPartsLabel")}
+          >
             <Select
               mode="multiple"
-              placeholder="Ehtiyot qismlarni tanlang"
+              placeholder={t("korikJournal.texnik.form.ehtiyotPartsPlaceholder")}
               value={selectedEhtiyot}
               onChange={(values) => {
                 // yangi qo‘shilgan itemni aniqlaymiz
@@ -623,19 +652,24 @@ export default function TexnikAdd() {
           {/* Bartaraf etilgan kamchiliklar */}
           <Form.Item
             name="bartaraf_etilgan_kamchiliklar"
-            label="Texnik ko'rik xulosasi"
-            rules={[{ required: true, message: "Ma'lumot kiriting!" }]}
+            label={t("korikJournal.texnik.form.inspectionResultLabel")}
+            rules={[
+              {
+                required: true,
+                message: t("korikJournal.texnik.form.inspectionResultRequired"),
+              },
+            ]}
           >
             <Input.TextArea
               rows={3}
-              placeholder="Texnik ko'rik xulosasini yozing"
+              placeholder={t("korikJournal.texnik.form.inspectionResultPlaceholder")}
             />
           </Form.Item>
 
           {/* Yakunlash */}
           <Form.Item
             name="yakunlash"
-            label="Yakunlaysizmi?"
+            label={t("korikJournal.texnik.form.finishSwitchLabel")}
             valuePropName="checked"
           >
             <Switch
@@ -648,12 +682,14 @@ export default function TexnikAdd() {
           {yakunlashChecked && tamirdatas?.akt_check ? (
             <Form.Item
               name="akt_file"
-              label="Akt fayl"
+              label={t("korikJournal.texnik.form.aktFileLabel")}
               valuePropName="fileList"
               getValueFromEvent={(e) =>
                 Array.isArray(e) ? e : e && e.fileList
               }
-              rules={[{ required: true, message: "Akt fayl yuklang!" }]}
+              rules={[
+                { required: true, message: t("korikJournal.texnik.form.aktFileRequired") },
+              ]}
             >
               <Upload
                 name="akt_file"
@@ -661,7 +697,9 @@ export default function TexnikAdd() {
                 maxCount={1}
                 beforeUpload={() => false}
               >
-                <Button icon={<UploadOutlined />}>Akt fayl yuklash</Button>
+                <Button icon={<UploadOutlined />}>
+                  {t("korikJournal.buttons.uploadAkt")}
+                </Button>
               </Upload>
             </Form.Item>
           ) : (
@@ -671,16 +709,21 @@ export default function TexnikAdd() {
           {/* Password */}
           <Form.Item
             name="password"
-            label="Parol"
-            rules={[{ required: true, message: "Parolni kiriting!" }]}
+            label={t("korikJournal.texnik.form.passwordLabel")}
+            rules={[
+              {
+                required: true,
+                message: t("korikJournal.texnik.form.passwordRequired"),
+              },
+            ]}
           >
-            <Input.Password placeholder="Parol" />
+            <Input.Password placeholder={t("korikJournal.texnik.form.passwordPlaceholder")} />
           </Form.Item>
         </Form>
       </Modal>
 
       <Modal
-        title="Miqdor kiriting"
+        title={t("korikJournal.modals.amount")}
         open={amountModalOpen}
         onCancel={() => setAmountModalOpen(false)}
         footer={null}
@@ -701,7 +744,7 @@ export default function TexnikAdd() {
               disabled={!amounts[currentSelecting]} // input bo‘sh bo‘lsa disable
               onClick={() => setAmountModalOpen(false)}
             >
-              Saqlash
+              {t("korikJournal.buttons.save")}
             </Button>
           </div>
         )}

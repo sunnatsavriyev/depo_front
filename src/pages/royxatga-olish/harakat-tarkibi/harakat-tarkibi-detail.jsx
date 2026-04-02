@@ -18,8 +18,10 @@ import {
 import Loading from "@/components/loading/loading";
 import { toast, Toaster } from "sonner";
 import GoBack from "@/components/GoBack";
+import { useLanguage } from "@/context/language-context";
 
 export default function KunlikYurish() {
+  const { t } = useLanguage();
   const [isAddModal, SetIsAddModal] = useState(false);
   const [formAdd] = Form.useForm();
   const { id } = useParams();
@@ -63,11 +65,11 @@ export default function KunlikYurish() {
 
       await addKilometr(payload).unwrap();
 
-      toast.success("Kilometr muvaffaqiyatli qo‘shildi!");
+      toast.success(t("kunlikYurish.toasts.addSuccess"));
       SetIsAddModal(false);
       formAdd.resetFields();
     } catch (err) {
-      toast.error(err?.data?.message || "Xatolik yuz berdi!");
+      toast.error(err?.data?.message || t("kunlikYurish.toasts.error"));
       console.log(err, "err");
     }
   };
@@ -85,7 +87,9 @@ export default function KunlikYurish() {
           <div className="flex items-center gap-4">
             <GoBack />
             <h1 className="text-3xl font-bold text-gray-900">
-              {data?.[0]?.tarkib_nomi || ""} tarkibning kunlik yurishi
+              {t("kunlikYurish.pageTitle", {
+                name: data?.[0]?.tarkib_nomi || "",
+              })}
             </h1>
           </div>
           <Button
@@ -93,7 +97,7 @@ export default function KunlikYurish() {
             icon={<PlusOutlined />}
             onClick={() => SetIsAddModal(true)}
           >
-            Qo'shish
+            {t("kunlikYurish.addButton")}
           </Button>
         </div>
 
@@ -104,15 +108,21 @@ export default function KunlikYurish() {
                 <Card key={item.id} className="shadow-md">
                   <h3 className="text-lg font-bold">ID: {index + 1}</h3>
                   <p>
-                    <span className="font-medium">Kilometr: </span>
-                    {item.kilometr} km
+                    <span className="font-medium">
+                      {t("kunlikYurish.card.kilometerLabel")}
+                    </span>
+                    {item.kilometr} {t("kunlikYurish.card.km")}
                   </p>
                   <p>
-                    <span className="font-medium">Yaratuvchi: </span>
+                    <span className="font-medium">
+                      {t("kunlikYurish.card.creatorLabel")}
+                    </span>
                     {item.created_by}
                   </p>
                   <p>
-                    <span className="font-medium">Sana: </span>
+                    <span className="font-medium">
+                      {t("kunlikYurish.card.dateLabel")}
+                    </span>
                     {item.sana}
                   </p>
                 </Card>
@@ -121,7 +131,7 @@ export default function KunlikYurish() {
           ) : (
             <Empty
               image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description="Hozircha ma'lumotlar mavjud emas"
+              description={t("common.emptyDescription")}
               className="my-8"
             />
           )}
@@ -142,7 +152,11 @@ export default function KunlikYurish() {
                 }
                 pageSizeOptions={["6", "12", "20", "50"]}
                 showTotal={(total, range) =>
-                  `${range[0]}-${range[1]} dan jami ${total} ta`
+                  t("common.pagination.showTotal", {
+                    from: range[0],
+                    to: range[1],
+                    total,
+                  })
                 }
               />
             </div>
@@ -152,36 +166,38 @@ export default function KunlikYurish() {
 
       {/* Modal */}
       <Modal
-        title="Harakat tarkibi yurgan kilometrni qo'shish"
+        title={t("kunlikYurish.modal.title")}
         open={isAddModal}
         onCancel={() => {
           SetIsAddModal(false);
           formAdd.resetFields();
         }}
-        okText="Saqlash"
-        cancelText="Bekor qilish"
+        okText={t("kunlikYurish.modal.save")}
+        cancelText={t("kunlikYurish.modal.cancel")}
         width={600}
         onOk={() => formAdd.submit()}
       >
         <Form form={formAdd} layout="vertical" onFinish={handleSubmit}>
           <Form.Item
             name="kilometr"
-            label="Yurgan kilometr"
+            label={t("kunlikYurish.modal.kilometerLabel")}
             rules={[
-              { required: true, message: "Kilometrni kiritish majburiy!" },
+              { required: true, message: t("kunlikYurish.modal.kilometerRequired") },
             ]}
           >
             <InputNumber
               min={1}
               className="w-full"
-              placeholder="Masalan: 12345"
+              placeholder={t("kunlikYurish.modal.kilometerPlaceholder")}
             />
           </Form.Item>
 
           <Form.Item
             name="sana"
-            label="Sana"
-            rules={[{ required: true, message: "Sanani tanlash majburiy!" }]}
+            label={t("kunlikYurish.modal.dateLabel")}
+            rules={[
+              { required: true, message: t("kunlikYurish.modal.dateRequired") },
+            ]}
           >
             <DatePicker className="w-full" format="DD.MM.YYYY" />
           </Form.Item>

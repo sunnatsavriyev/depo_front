@@ -20,7 +20,9 @@ import {
 } from "@/services/api";
 import { toast, Toaster } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "@/context/language-context";
 export default function NosozlikJurnali({ tarkib, id }) {
+  const { t } = useLanguage();
   const [currentPage, setCurrentPage] = useState(1);
   const navigate = useNavigate();
   const pageSize = 20;
@@ -32,7 +34,7 @@ export default function NosozlikJurnali({ tarkib, id }) {
   );
   const handlepdf = async (ids) => {
     const blob = await exportPDF(ids).unwrap();
-    toast.success("Pdf fayli muvaffaqiyatli yuklandi");
+    toast.success(t("harakatTarkibiHaqida.pdfSuccessMsg"));
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -46,7 +48,7 @@ export default function NosozlikJurnali({ tarkib, id }) {
   };
   const columns = [
     {
-      title: "№",
+      title: t("harakatTarkibiHaqida.columns.index"),
       dataIndex: "index",
       key: "index",
       width: 80,
@@ -54,13 +56,13 @@ export default function NosozlikJurnali({ tarkib, id }) {
       sorter: (a, b) => a.id - b.id,
     },
     {
-      title: "Nosozlik sababi",
+      title: t("harakatTarkibiHaqida.columns.cause"),
       dataIndex: "nosozlik_turi",
       key: "nosozlik_turi",
       width: 250,
     },
     {
-      title: "Nosozlikka kirgan vaqti",
+      title: t("harakatTarkibiHaqida.columns.enteredAt"),
       dataIndex: "created_at",
       key: "created_at",
       width: 150,
@@ -73,7 +75,7 @@ export default function NosozlikJurnali({ tarkib, id }) {
       sorter: (a, b) => dayjs(a.created_at).unix() - dayjs(b.created_at).unix(),
     },
     {
-      title: "Nosozlikdan chiqgan vaqti",
+      title: t("harakatTarkibiHaqida.columns.exitedAt"),
       dataIndex: "chiqqan_vaqti",
       key: "chiqqan_vaqti",
       width: 150,
@@ -87,13 +89,13 @@ export default function NosozlikJurnali({ tarkib, id }) {
     },
 
     {
-      title: "Yuklash",
+      title: t("harakatTarkibiHaqida.columns.download"),
       key: "actions",
       width: 200,
       fixed: "right",
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="Akt faylini yuklab olish">
+          <Tooltip title={t("harakatTarkibiHaqida.tooltips.aktDownload")}>
             <Button
               variant="solid"
               color="geekblue"
@@ -102,16 +104,16 @@ export default function NosozlikJurnali({ tarkib, id }) {
                 const link = document.createElement("a");
                 link.href = record.akt_file;
                 link.download = "";
-                toast.success("Akt fayli muvaffaqiyatli yuklandi");
+                toast.success(t("harakatTarkibiHaqida.aktSuccess"));
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
               }}
             >
-              Akt fayl
+              {t("harakatTarkibiHaqida.aktFile")}
             </Button>
           </Tooltip>
-          <Tooltip title="Dastur ishlab chiqgan PDF formatini yuklab olish">
+          <Tooltip title={t("harakatTarkibiHaqida.tooltips.pdfFormat")}>
             <Button
               variant="solid"
               color="volcano"
@@ -120,27 +122,27 @@ export default function NosozlikJurnali({ tarkib, id }) {
               onClick={() => handlepdf(record.id)}
               icon={<CloudDownloadOutlined />}
             >
-              PDF
+              {t("harakatTarkibiHaqida.pdf")}
             </Button>
           </Tooltip>
         </Space>
       ),
     },
     {
-      title: "Batafsil ko'rish",
+      title: t("harakatTarkibiHaqida.columns.view"),
       key: "actions",
       width: 100,
       fixed: "right",
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="Dastur ishlab chiqgan PDF formatini yuklab olish">
+          <Tooltip title={t("harakatTarkibiHaqida.tooltips.viewDetails")}>
             <Button
               variant="solid"
               color="primary"
               onClick={() => handleWindows(record.id)}
               icon={<EyeFilled />}
             >
-              Yana ko'rish
+              {t("harakatTarkibiHaqida.anotherView")}
             </Button>
           </Tooltip>
         </Space>
@@ -163,7 +165,7 @@ export default function NosozlikJurnali({ tarkib, id }) {
         <div className="p-4 border-b border-gray-200 w-full flex justify-between items-center">
           <div className="flex items-center gap-4 justify-center">
             <h1 className="text-3xl font-bold text-red-500">
-              {tarkib} Nosozliklari tarixi
+              {tarkib} {t("harakatTarkibiHaqida.nosozlikJurnalTitlePrefix")}
             </h1>
           </div>
         </div>
@@ -184,10 +186,10 @@ export default function NosozlikJurnali({ tarkib, id }) {
                   description={
                     <div className="text-center py-8">
                       <h3 className="text-lg font-medium text-gray-900 mb-2">
-                        Hech narsa topilmadi
+                        {t("common.emptyTitle")}
                       </h3>
                       <p className="text-gray-500">
-                        Hozircha ma’lumotlar mavjud emas
+                        {t("common.emptyDescription")}
                       </p>
                     </div>
                   }

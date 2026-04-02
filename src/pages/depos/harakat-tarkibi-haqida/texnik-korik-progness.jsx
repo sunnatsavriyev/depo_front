@@ -10,8 +10,10 @@ import { useGetTamirForTexnikKorikQuery } from "@/services/api";
 import { Skeleton } from "antd";
 import { Wrench } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useLanguage } from "@/context/language-context";
 
 export default function TexnikKorikProgness() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { id } = useParams();
 
@@ -39,11 +41,11 @@ export default function TexnikKorikProgness() {
                 <Wrench className="h-5 w-5 text-orange-500" />
               </div>
               <CardTitle className="text-2xl font-bold">
-                Texnik Ko'rik Tarixi
+                {t("harakatTarkibiHaqida.texnikTitle")}
               </CardTitle>
             </div>
             <CardDescription className="text-base">
-              Ta'mir turlari va ularning soni
+              {t("harakatTarkibiHaqida.texnikSubtitle")}
             </CardDescription>
           </CardHeader>
 
@@ -84,7 +86,7 @@ export default function TexnikKorikProgness() {
                   <Wrench className="h-8 w-8 text-muted-foreground" />
                 </div>
                 <p className="text-muted-foreground text-base">
-                  Hozircha ma'lumot mavjud emas
+                  {t("harakatTarkibiHaqida.noData")}
                 </p>
               </div>
             )}

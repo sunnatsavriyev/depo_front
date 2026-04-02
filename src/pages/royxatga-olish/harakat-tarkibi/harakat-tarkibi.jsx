@@ -34,8 +34,10 @@ import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast, Toaster } from "sonner";
+import { useLanguage } from "@/context/language-context";
 
 export default function Harakattarkibi() {
+  const { t } = useLanguage();
   const [form] = Form.useForm();
   const [search, setSearch] = useState("");
 
@@ -121,11 +123,11 @@ export default function Harakattarkibi() {
 
     try {
       await addtarkib(formData).unwrap();
-      toast.success("Harakat tarkibi muvaffaqiyatli qo‘shildi!");
+      toast.success(t("harakatTarkibiPage.toasts.addSuccess"));
       SetIsAddModal(false);
       formAdd.resetFields();
     } catch (err) {
-      toast.error("Xatolik yuz berdi!");
+      toast.error(t("harakatTarkibiPage.toasts.addError"));
       console.log(err);
     }
   };
@@ -162,9 +164,16 @@ export default function Harakattarkibi() {
     });
     setIsEditModal(true);
   };
+
+  const getStatusLabel = (status) => {
+    if (status === "Nosozlikda") return t("depoHarakat.status.defect");
+    if (status === "Soz_holatda") return t("depoHarakat.status.operational");
+    if (status === "Texnik_korikda") return t("depoHarakat.status.inspection");
+    return "-";
+  };
   const columns = [
     {
-      title: "№",
+      title: t("harakatTarkibiPage.columns.index"),
       dataIndex: "index",
       key: "index",
       align: "center",
@@ -172,7 +181,7 @@ export default function Harakattarkibi() {
       render: (_, __, index) => <strong>{index + 1}</strong>,
     },
     {
-      title: "Depo nomi",
+      title: t("harakatTarkibiPage.columns.depotName"),
       key: "depo",
       width: 150,
       render: (_, record) => (
@@ -192,7 +201,7 @@ export default function Harakattarkibi() {
         `${a.depo} ${a.depo}`.localeCompare(`${b.depo} ${b.depo}`),
     },
     {
-      title: "Turi",
+      title: t("harakatTarkibiPage.columns.type"),
       dataIndex: "turi",
       key: "turi",
       width: 150,
@@ -205,13 +214,13 @@ export default function Harakattarkibi() {
       onFilter: (value, record) => record.guruhi === value,
     },
     {
-      title: "Tarkib raqami ",
+      title: t("harakatTarkibiPage.columns.stockNumber"),
       dataIndex: "tarkib_raqami",
       key: "tarkib_raqami",
       width: 200,
     },
     {
-      title: "Ishga tushgan yili",
+      title: t("harakatTarkibiPage.columns.startYear"),
       dataIndex: "ishga_tushgan_vaqti",
       key: "ishga_tushgan_vaqti",
       width: 150,
@@ -221,7 +230,7 @@ export default function Harakattarkibi() {
       },
     },
     {
-      title: "Eksplutatsiya yili",
+      title: t("harakatTarkibiPage.columns.operationalYear"),
       dataIndex: "eksplutatsiya_vaqti",
       key: "eksplutatsiya_vaqti",
       width: 150,
@@ -231,14 +240,14 @@ export default function Harakattarkibi() {
       },
     },
     {
-      title: "Hozirgi yurgan masofasi (km)",
+      title: t("harakatTarkibiPage.columns.distance"),
       dataIndex: "total_kilometr",
       key: "total_kilometr",
       width: 150,
     },
 
     {
-      title: "Holati",
+      title: t("harakatTarkibiPage.columns.status"),
       dataIndex: "holati",
       key: "holati",
       width: 150,
@@ -265,20 +274,14 @@ export default function Harakattarkibi() {
             borderRadius: "4px",
           }}
         >
-          {record.holati === "Nosozlikda"
-            ? "Nosozlikda"
-            : record.holati === "Soz_holatda"
-            ? "Soz holatda"
-            : record.holati === "Texnik_korikda"
-            ? "Texnik ko'rikda"
-            : "-"}{" "}
+          {getStatusLabel(record.holati)}{" "}
           {/* default */}
         </span>
       ),
     },
 
     {
-      title: "Amallar",
+      title: t("harakatTarkibiPage.columns.actions"),
       key: "actions",
       width: 150,
       fixed: "right",
@@ -287,7 +290,9 @@ export default function Harakattarkibi() {
           {record.holati == "Texnik_korikda" ||
           record.holati == "Nosozlikda" ? (
             <Tooltip
-              title={`Harakat tarkibi ${record.holati} holatida bo'lsa tahrirlay olmaysiz`}
+              title={t("harakatTarkibiPage.tooltips.cannotEditWhenInStatus", {
+                status: getStatusLabel(record.holati),
+              })}
             >
               <Button
                 danger
@@ -296,13 +301,15 @@ export default function Harakattarkibi() {
                 color="primary"
                 onClick={() => {
                   toast.warning(
-                    `Harakat tarkibi ${record.holati} holatida bo'lsa tahrirlay olmaysiz`
+                    t("harakatTarkibiPage.tooltips.cannotEditWhenInStatus", {
+                      status: getStatusLabel(record.holati),
+                    })
                   );
                 }}
               />
             </Tooltip>
           ) : (
-            <Tooltip title="Tahrirlash">
+            <Tooltip title={t("harakatTarkibiPage.buttons.editTooltip")}>
               <Button
                 type="text"
                 icon={<EditOutlined />}
@@ -314,7 +321,12 @@ export default function Harakattarkibi() {
           {record.holati == "Texnik_korikda" ||
           record.holati == "Nosozlikda" ? (
             <Tooltip
-              title={`Harakat tarkibi ${record.holati} holatida bo'lsa kilometr qo'sha olmaysiz`}
+              title={t(
+                "harakatTarkibiPage.tooltips.cannotAddDistanceWhenInStatus",
+                {
+                  status: getStatusLabel(record.holati),
+                }
+              )}
             >
               <Button
                 danger
@@ -323,13 +335,20 @@ export default function Harakattarkibi() {
                 color="primary"
                 onClick={() => {
                   toast.warning(
-                    `Harakat tarkibi ${record.holati} holatida bo'lsa kilometr qo'sha olmaysiz`
+                    t(
+                      "harakatTarkibiPage.tooltips.cannotAddDistanceWhenInStatus",
+                      {
+                        status: getStatusLabel(record.holati),
+                      }
+                    )
                   );
                 }}
               />
             </Tooltip>
           ) : (
-            <Tooltip title="Yurish masofasini qo'shish">
+            <Tooltip
+              title={t("harakatTarkibiPage.buttons.addDistanceTooltip")}
+            >
               <Link to={`KunlikYurish/${record.id}`}>
                 <Button type="text" icon={<EyeFilled />} color="primary" />
               </Link>
@@ -346,11 +365,11 @@ export default function Harakattarkibi() {
         <div className="p-4 border-b border-gray-200 w-full flex justify-between items-center">
           <div className="flex items-center gap-4 justify-center">
             <h1 className="text-3xl font-bold text-gray-900">
-              Harakat tarkibini ro'yxatga olish
+              {t("harakatTarkibiPage.pageTitle")}
             </h1>
           </div>
           <Input.Search
-            placeholder="Tarkib raqami bo‘yicha qidirish..."
+            placeholder={t("harakatTarkibiPage.searchPlaceholder")}
             allowClear
             onSearch={(value) => {
               setPagination((prev) => ({ ...prev, current: 1 })); // 1-sahifaga qaytamiz
@@ -366,7 +385,7 @@ export default function Harakattarkibi() {
               loading={ehtihoyFetching}
               onClick={handlepdf}
             >
-              Export PDF
+              {t("harakatTarkibiPage.exportPdf")}
             </Button>
             <Button
               variant="solid"
@@ -375,7 +394,7 @@ export default function Harakattarkibi() {
               loading={isFetching}
               onClick={handleExport}
             >
-              Export Excel
+              {t("harakatTarkibiPage.exportExcel")}
             </Button>
             <Button
               variant="solid"
@@ -383,7 +402,7 @@ export default function Harakattarkibi() {
               icon={<PlusOutlined />}
               onClick={handleAdd}
             >
-              Qo'shish
+              {t("harakatTarkibiPage.addButton")}
             </Button>
           </div>
         </div>
@@ -402,7 +421,11 @@ export default function Harakattarkibi() {
               total: pagination.total,
               pageSizeOptions: ["5", "10", "20", "50"],
               showTotal: (total, range) =>
-                `${range[0]}-${range[1]} dan jami ${total} ta`,
+                t("common.pagination.showTotal", {
+                  from: range[0],
+                  to: range[1],
+                  total,
+                }),
             }}
             onChange={handleTableChange}
             scroll={{ x: 1200 }}
@@ -413,10 +436,10 @@ export default function Harakattarkibi() {
                   description={
                     <div className="text-center py-8">
                       <h3 className="text-lg font-medium text-gray-900 mb-2">
-                        Hech narsa topilmadi
+                        {t("common.emptyTitle")}
                       </h3>
                       <p className="text-gray-500">
-                        Hozircha ma'lumotlar mavjud emas
+                        {t("common.emptyDescription")}
                       </p>
                     </div>
                   }
@@ -430,14 +453,14 @@ export default function Harakattarkibi() {
 
       {/* Edit Modal */}
       <Modal
-        title="Harakat tarkibini tahrirlash"
+        title={t("harakatTarkibiPage.modals.editTitle")}
         open={isEditModal}
         onCancel={() => {
           setIsEditModal(false);
           formEdit.resetFields(); // ❌ Modal yopilganda ham forma tozalanadi
         }}
-        okText="Saqlash"
-        cancelText="Bekor qilish"
+        okText={t("harakatTarkibiPage.modals.save")}
+        cancelText={t("harakatTarkibiPage.modals.cancel")}
         onOk={() => formEdit.submit()} // OK bosilganda form submit bo‘ladi
       >
         <Form
@@ -461,28 +484,38 @@ export default function Harakattarkibi() {
 
             try {
               await updateDepo({ id: editingDepo.id, data: formData }).unwrap();
-              toast.success("Harakat tarkibi muvaffaqiyatli tahrirlandi!");
+              toast.success(t("harakatTarkibiPage.toasts.editSuccess"));
               setIsEditModal(false);
               form.resetFields();
             } catch (err) {
               console.error(err);
-              toast.error("Xatolik yuz berdi!");
+              toast.error(t("harakatTarkibiPage.toasts.editError"));
             }
           }}
         >
           <Form.Item
             name="tarkib_raqami"
-            label="Tarkib raqami"
-            rules={[{ required: true, message: "Tarkib raqamini kiriting!" }]}
+            label={t("harakatTarkibiPage.form.stockNumberLabel")}
+            rules={[
+              {
+                required: true,
+                message: t("harakatTarkibiPage.form.stockNumberRequiredEdit"),
+              },
+            ]}
           >
             <Input />
           </Form.Item>
           <Form.Item
             name="depo_id"
-            label="Depo nomi"
-            rules={[{ required: true, message: "Deponi tanlang!" }]}
+            label={t("harakatTarkibiPage.form.depotLabel")}
+            rules={[
+              {
+                required: true,
+                message: t("harakatTarkibiPage.form.depotRequiredEdit"),
+              },
+            ]}
           >
-            <Select placeholder="Depo tanlash">
+            <Select placeholder={t("harakatTarkibiPage.form.depotSelectPlaceholderEdit")}>
               {dataDepo?.results?.map((item) => (
                 <Select.Option key={item.id} value={item.id}>
                   {item.depo_nomi}
@@ -493,9 +526,12 @@ export default function Harakattarkibi() {
 
           <Form.Item
             name="ishga_tushgan_vaqti"
-            label="Explutatsiyaga qabul qilingan yili"
+            label={t("harakatTarkibiPage.form.startYearLabel")}
             rules={[
-              { required: true, message: "Ishga tushgan yilini kiriting!" },
+              {
+                required: true,
+                message: t("harakatTarkibiPage.form.startYearRequiredEdit"),
+              },
             ]}
           >
             <DatePicker
@@ -506,11 +542,11 @@ export default function Harakattarkibi() {
           </Form.Item>
           <Form.Item
             name="eksplutatsiya_vaqti"
-            label="Me'yor bo'yicha foydalanish yili"
+            label={t("harakatTarkibiPage.form.operationalYearLabel")}
             rules={[
               {
                 required: true,
-                message: "Me'yor bo'yicha foydalanish yilini kiriting!",
+                message: t("harakatTarkibiPage.form.operationalYearRequiredEdit"),
               },
             ]}
           >
@@ -523,15 +559,20 @@ export default function Harakattarkibi() {
 
           <Form.Item
             name="turi"
-            label="Turi"
-            rules={[{ required: true, message: "Turi kiriting!" }]}
+            label={t("harakatTarkibiPage.form.typeLabel")}
+            rules={[
+              {
+                required: true,
+                message: t("harakatTarkibiPage.form.typeRequiredEdit"),
+              },
+            ]}
           >
             <Input />
           </Form.Item>
 
           <Form.Item
             name="rasm"
-            label="Rasm"
+            label={t("harakatTarkibiPage.form.imageLabel")}
             valuePropName="fileList"
             getValueFromEvent={(e) => (Array.isArray(e) ? e : e?.fileList)}
           >
@@ -541,7 +582,9 @@ export default function Harakattarkibi() {
               maxCount={1}
               beforeUpload={() => false}
             >
-              <Button icon={<UploadOutlined />}>Rasm yuklash</Button>
+              <Button icon={<UploadOutlined />}>
+                {t("harakatTarkibiPage.form.uploadButton")}
+              </Button>
             </Upload>
           </Form.Item>
         </Form>
@@ -549,31 +592,41 @@ export default function Harakattarkibi() {
 
       {/* View Modal */}
       <Modal
-        title="Harakat tarkibini qo'shish"
+        title={t("harakatTarkibiPage.modals.addTitle")}
         open={isAddModal}
         onCancel={() => {
           SetIsAddModal(false);
           formAdd.resetFields();
         }}
-        okText="Saqlash"
-        cancelText="Bekor qilish"
+        okText={t("harakatTarkibiPage.modals.save")}
+        cancelText={t("harakatTarkibiPage.modals.cancel")}
         width={600}
         onOk={() => formAdd.submit()}
       >
         <Form form={formAdd} layout="vertical" onFinish={handleSubmit}>
           <Form.Item
             name="tarkib_raqami"
-            label="Tarkib raqami"
-            rules={[{ required: true, message: "Tarkib raqamini kiriting!" }]}
+            label={t("harakatTarkibiPage.form.stockNumberLabel")}
+            rules={[
+              {
+                required: true,
+                message: t("harakatTarkibiPage.form.stockNumberRequiredAdd"),
+              },
+            ]}
           >
-            <Input placeholder="Tarkib raqami..." />
+            <Input placeholder={t("harakatTarkibiPage.form.stockNumberPlaceholderAdd")} />
           </Form.Item>
           <Form.Item
             name="depo_id"
-            label="Depo nomi"
-            rules={[{ required: true, message: "Deponing nomini tanlang!" }]}
+            label={t("harakatTarkibiPage.form.depotLabel")}
+            rules={[
+              {
+                required: true,
+                message: t("harakatTarkibiPage.form.depotRequiredAdd"),
+              },
+            ]}
           >
-            <Select placeholder="Depo nomini tanlash">
+            <Select placeholder={t("harakatTarkibiPage.form.depotSelectPlaceholderAdd")}>
               {dataDepo?.results?.map((item) => {
                 return (
                   <Option key={item.id} value={item.id}>
@@ -586,11 +639,11 @@ export default function Harakattarkibi() {
 
           <Form.Item
             name="ishga_tushgan_vaqti"
-            label="Explutatsiyaga qabul qilingan yili"
+            label={t("harakatTarkibiPage.form.startYearLabel")}
             rules={[
               {
                 required: true,
-                message: "Me'yor bo'yicha foydalanish yilini kiriting!",
+                message: t("harakatTarkibiPage.form.startYearRequiredAdd"),
               },
             ]}
           >
@@ -602,9 +655,9 @@ export default function Harakattarkibi() {
           </Form.Item>
           <Form.Item
             name="eksplutatsiya_vaqti"
-            label="Me'yor bo'yicha foydalanish yili"
+            label={t("harakatTarkibiPage.form.operationalYearLabel")}
             rules={[
-              { required: true, message: "Ishga tushgan yilini kiriting!" },
+              { required: true, message: t("harakatTarkibiPage.form.operationalYearRequiredAdd") },
             ]}
           >
             <DatePicker
@@ -616,15 +669,20 @@ export default function Harakattarkibi() {
 
           <Form.Item
             name="turi"
-            label="Turi"
-            rules={[{ required: true, message: "Turi kiritish majburiy!" }]}
+            label={t("harakatTarkibiPage.form.typeLabel")}
+            rules={[
+              {
+                required: true,
+                message: t("harakatTarkibiPage.form.typeRequiredAdd"),
+              },
+            ]}
           >
-            <Input placeholder="Turi yozing..." />
+            <Input placeholder={t("harakatTarkibiPage.form.typePlaceholderAdd")} />
           </Form.Item>
 
           <Form.Item
             name="image"
-            label="Rasm"
+            label={t("harakatTarkibiPage.form.imageLabel")}
             valuePropName="fileList"
             getValueFromEvent={(e) => (Array.isArray(e) ? e : e && e.fileList)}
           >
@@ -634,7 +692,9 @@ export default function Harakattarkibi() {
               maxCount={1}
               beforeUpload={() => false}
             >
-              <Button icon={<UploadOutlined />}>Rasm yuklash</Button>
+              <Button icon={<UploadOutlined />}>
+                {t("harakatTarkibiPage.form.uploadButton")}
+              </Button>
             </Upload>
           </Form.Item>
         </Form>

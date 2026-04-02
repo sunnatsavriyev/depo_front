@@ -14,10 +14,12 @@ import Loading from "@/components/loading/loading";
 import { toast, Toaster } from "sonner";
 import { ArrowBigDownDash, Eye, History } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "@/context/language-context";
 
 dayjs.extend(isBetween);
 
 const TexnikJadval = () => {
+  const { t } = useLanguage();
   const [marshrutDisabled, setMarshrutDisabled] = useState(false);
   const [tamirDisabled, setTamirDisabled] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(dayjs());
@@ -59,9 +61,7 @@ const TexnikJadval = () => {
 
   const handleSubmit = async (values) => {
     if (!values.marshrut && !values.tamir_turi) {
-      toast.error(
-        "Iltimos marshrut yoki texnik ko'rik (tamir turi)dan birini kiriting."
-      );
+      toast.error(t("texnikJadval.addModal.bothRequired"));
       return;
     }
 
@@ -73,7 +73,7 @@ const TexnikJadval = () => {
         tamir_turi: values.tamir_turi,
       }).unwrap();
 
-      toast.success("Ma'lumot muvaffaqiyatli qo'shildi!");
+      toast.success(t("texnikJadval.addModal.addSuccess"));
       setIsModalOpen(false);
       refetch();
     } catch (err) {
@@ -89,33 +89,33 @@ const TexnikJadval = () => {
           duration: 10000,
         });
       } else {
-        toast.error("Ma'lumot qo'shishda xatolik yuz berdi.");
+        toast.error(t("texnikJadval.addModal.addError"));
       }
     }
   };
 
   const handleDelete = async () => {
     if (!viewRecord?.id) {
-      toast.error("O'chirish uchun yozuv ID topilmadi.");
+      toast.error(t("texnikJadval.viewModal.deleteNotFound"));
       return;
     }
 
     Modal.confirm({
-      title: "Haqiqatdan ham yozuvni o'chirmoqchimisiz?",
-      content: "Bu amalni qaytarib bo'lmaydi.",
-      okText: "Ha, o'chirish",
+      title: t("texnikJadval.viewModal.confirmDelete"),
+      content: t("texnikJadval.viewModal.confirmDeleteContent"),
+      okText: t("texnikJadval.viewModal.confirmDeleteOk"),
       okType: "danger",
-      cancelText: "Bekor",
+      cancelText: t("texnikJadval.viewModal.confirmDeleteCancel"),
       onOk: async () => {
         try {
           await deleteJadval(viewRecord.id).unwrap();
-          toast.success("Yozuv muvaffaqiyatli o'chirildi.");
+          toast.success(t("texnikJadval.viewModal.deleteSuccess"));
           setIsViewModalOpen(false);
           setViewRecord(null);
           refetch();
         } catch (err) {
           console.error(err);
-          toast.error("Oʻchirishda xatolik yuz berdi.");
+          toast.error(t("texnikJadval.viewModal.deleteError"));
         }
       },
     });
@@ -233,7 +233,7 @@ const TexnikJadval = () => {
   const columns = useMemo(() => {
     const base = [
       {
-        title: "Harakat tarkibi raqami",
+        title: t("texnikJadval.stockNumberHeader"),
         dataIndex: "tarkib",
         fixed: "left",
         width: 220,
@@ -482,10 +482,10 @@ const TexnikJadval = () => {
       >
         <div style={{ color: "white" }}>
           <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>
-            Texnik Jadval
+            {t("texnikJadval.title")}
           </h2>
           <p style={{ margin: "4px 0 0 0", fontSize: 12, opacity: 0.9 }}>
-            Harakat jadvalini boshqarish
+            {t("texnikJadval.subtitle")}
           </p>
         </div>
         <div className="flex justify-center items-center gap-5">
@@ -502,7 +502,7 @@ const TexnikJadval = () => {
       "
           >
             <History className="w-5 h-5" />
-            Jadvalning tarixini ko‘rish
+            {t("texnikJadval.historyButton")}
           </Button>
 
           <DatePicker
@@ -539,7 +539,7 @@ const TexnikJadval = () => {
 
       {/* Add Modal (existing) */}
       <Modal
-        title="Yangi yozuv qo'shish"
+        title={t("texnikJadval.addModal.title")}
         open={isModalOpen}
         onCancel={() => setIsModalOpen(false)}
         footer={null}
@@ -556,16 +556,18 @@ const TexnikJadval = () => {
             }}
           >
             <div>
-              <b>Tarkib raqami:</b> {selectedCell.tarkibRaqami}
+              <b>{t("texnikJadval.addModal.stockNumber")}:</b>{" "}
+              {selectedCell.tarkibRaqami}
             </div>
             <div>
-              <b>Sana:</b> {dayjs(selectedCell.sana).format("DD MMMM, YYYY")}
+              <b>{t("texnikJadval.addModal.date")}:</b>{" "}
+              {dayjs(selectedCell.sana).format("DD MMMM, YYYY")}
             </div>
           </div>
         )}
 
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
-          <Form.Item label="Marshrut" name="marshrut">
+          <Form.Item label={t("texnikJadval.addModal.route")} name="marshrut">
             {/* <Input
               placeholder="Mashrut raqami"
               disabled={marshrutDisabled}
@@ -576,7 +578,7 @@ const TexnikJadval = () => {
               }}
             /> */}
             <Select
-              placeholder="Marshrutni tanlang"
+              placeholder={t("texnikJadval.addModal.routePlaceholder")}
               disabled={marshrutDisabled}
               onChange={(val) => setTamirDisabled(!!val)}
               allowClear
@@ -589,9 +591,12 @@ const TexnikJadval = () => {
             </Select>
           </Form.Item>
 
-          <Form.Item label="Texnik ko'rik (tamir turi)" name="tamir_turi">
+          <Form.Item
+            label={t("texnikJadval.addModal.repairType")}
+            name="tamir_turi"
+          >
             <Select
-              placeholder="Ta'mir turini tanlang"
+              placeholder={t("texnikJadval.addModal.repairTypePlaceholder")}
               disabled={tamirDisabled}
               onChange={(val) => setMarshrutDisabled(!!val)}
               allowClear
@@ -606,7 +611,7 @@ const TexnikJadval = () => {
 
           <Form.Item style={{ marginBottom: 0, textAlign: "right" }}>
             <Button type="primary" htmlType="submit" loading={addLoading}>
-              Saqlash
+              {t("texnikJadval.addModal.save")}
             </Button>
           </Form.Item>
         </Form>
@@ -614,7 +619,7 @@ const TexnikJadval = () => {
 
       {/* View Modal for existing record */}
       <Modal
-        title="Yozuv tafsilotlari"
+        title={t("texnikJadval.viewModal.title")}
         open={isViewModalOpen}
         onCancel={() => {
           setIsViewModalOpen(false);
@@ -628,7 +633,7 @@ const TexnikJadval = () => {
               setViewRecord(null);
             }}
           >
-            Yopish
+            {t("texnikJadval.viewModal.close")}
           </Button>,
           <Button
             key="delete"
@@ -636,7 +641,7 @@ const TexnikJadval = () => {
             loading={deleteLoading}
             onClick={handleDelete}
           >
-            O'chirish
+            {t("texnikJadval.viewModal.delete")}
           </Button>,
         ]}
         destroyOnClose
@@ -645,33 +650,37 @@ const TexnikJadval = () => {
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <div></div>
             <div>
-              <b>Tarkib:</b> {viewRecord.tarkib_raqami ?? "Nomalum"}
+              <b>{t("texnikJadval.viewModal.stock")}:</b>{" "}
+              {viewRecord.tarkib_raqami ?? t("texnikJadval.viewModal.unknown")}
             </div>
             <div>
-              <b>Marshrut:</b> {viewRecord.marshrut ?? "Nomalum"}
+              <b>{t("texnikJadval.viewModal.route")}:</b>{" "}
+              {viewRecord.marshrut ?? t("texnikJadval.viewModal.unknown")}
             </div>
 
             <div>
-              <b>Tamir nomi:</b> {viewRecord.tamir_nomi ?? "Nomalum"}
+              <b>{t("texnikJadval.viewModal.repairName")}:</b>{" "}
+              {viewRecord.tamir_nomi ?? t("texnikJadval.viewModal.unknown")}
             </div>
             <div>
-              <b>Sana:</b>{" "}
+              <b>{t("texnikJadval.viewModal.date")}:</b>{" "}
               {viewRecord.sana
                 ? dayjs(viewRecord.sana).format("DD MMMM, YYYY")
                 : "-"}
             </div>
             <div>
-              <b>Yaratildi:</b>{" "}
+              <b>{t("texnikJadval.viewModal.createdAt")}:</b>{" "}
               {viewRecord.created_at
                 ? dayjs(viewRecord.created_at).format("DD-MMM-YYYY HH:mm")
                 : "-"}
             </div>
             <div>
-              <b>Yaratgan:</b> {viewRecord.created_by ?? "-"}
+              <b>{t("texnikJadval.viewModal.createdBy")}:</b>{" "}
+              {viewRecord.created_by ?? "-"}
             </div>
           </div>
         ) : (
-          <div>Ma'lumot topilmadi.</div>
+          <div>{t("texnikJadval.viewModal.noData")}</div>
         )}
       </Modal>
     </div>

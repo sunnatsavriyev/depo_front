@@ -34,7 +34,9 @@ import dayjs from "dayjs";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast, Toaster } from "sonner";
+import { useLanguage } from "@/context/language-context";
 export default function NosozAdd() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [formAdd] = Form.useForm();
   const [yakunlashChecked, setYakunlashChecked] = useState(false);
@@ -120,7 +122,7 @@ export default function NosozAdd() {
       }
       formData.append("password", values.password);
       await addNosozlik(formData).unwrap();
-      toast.success("Texnik muvaffaqiyatli qo‘shildi!");
+      toast.success(t("korikJournal.nosoz.toasts.successFinished"));
       SetIsAddModal(false);
       formAdd.resetFields();
       setYakunlashChecked(false);
@@ -147,7 +149,7 @@ export default function NosozAdd() {
       };
 
       await addNosozlik(payload).unwrap();
-      toast.success("Texnik muvaffaqiyatli qo‘shildi!");
+      toast.success(t("korikJournal.nosoz.toasts.successAdded"));
       SetIsAddModal(false);
     } catch (err) {
       console.error("Mutation error:", err);
@@ -200,7 +202,7 @@ export default function NosozAdd() {
   );
   const columns = [
     {
-      title: "№",
+      title: t("korikJournal.columns.number"),
       dataIndex: "index",
       key: "index",
       align: "center",
@@ -208,7 +210,7 @@ export default function NosozAdd() {
       render: (_, __, index) => <strong>{index + 1}</strong>,
     },
     {
-      title: "Tarkib nomi",
+      title: t("korikJournal.columns.tarkibName"),
       key: "depo",
       width: 150,
       render: (_, record) => (
@@ -222,7 +224,7 @@ export default function NosozAdd() {
         `${a.depo} ${a.depo}`.localeCompare(`${b.depo} ${b.depo}`),
     },
     {
-      title: "Tarkib holati",
+      title: t("korikJournal.columns.tarkibStatus"),
       dataIndex: "status",
       key: "status",
       width: 100,
@@ -254,16 +256,16 @@ export default function NosozAdd() {
           }}
         >
           {record.status === "Soz_holatda"
-            ? "Soz holatda"
+            ? t("harakatTarkibiHaqida.status.operational")
             : record.status === "Nosozlikda"
-            ? "Nosozlikda"
+            ? t("harakatTarkibiHaqida.status.defective")
             : "-"}
         </span>
       ),
     },
 
     {
-      title: "Kirgan vaqti",
+      title: t("korikJournal.columns.enteredAt"),
       key: "created_at",
       width: 100,
       render: (_, record) => (
@@ -276,7 +278,7 @@ export default function NosozAdd() {
     },
 
     {
-      title: "Yaratuvchi",
+      title: t("korikJournal.columns.creator"),
       key: "created_by",
       width: 100,
       render: (_, record) => (
@@ -288,7 +290,7 @@ export default function NosozAdd() {
       ),
     },
     {
-      title: "Yaratilgan sana",
+      title: t("korikJournal.columns.createdAt"),
       dataIndex: "created_at",
       key: "created_at",
       width: 100,
@@ -301,13 +303,13 @@ export default function NosozAdd() {
       sorter: (a, b) => dayjs(a.created_at).unix() - dayjs(b.created_at).unix(),
     },
     {
-      title: "Ko'rish",
+      title: t("korikJournal.columns.view"),
       key: "actions",
       width: 50,
       fixed: "right",
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="Batafsil ko'rish">
+          <Tooltip title={t("korikJournal.tooltips.viewDetails")}>
             <Button
               type="text"
               icon={<EyeFilled />}
@@ -326,11 +328,11 @@ export default function NosozAdd() {
         <div className="p-4 border-b border-gray-200 w-full flex justify-between items-center">
           <div className="flex items-center gap-4 justify-center">
             <h1 className="text-3xl font-bold text-red-400 py-1 px-2 bg-red-100 rounded-lg">
-              Nosozliklarni ro'yxatga olish
+              {t("korikJournal.pageTitles.nosozList")}
             </h1>
           </div>
           <Input.Search
-            placeholder="Tarkib raqami bo‘yicha qidirish..."
+            placeholder={t("korikJournal.nosoz.searchPlaceholder")}
             allowClear
             onSearch={(value) => {
               setPagination((prev) => ({ ...prev, current: 1 })); // 1-sahifaga qaytamiz
@@ -346,7 +348,7 @@ export default function NosozAdd() {
               loading={ehtihoyFetching}
               onClick={handlepdf}
             >
-              Export PDF
+              {t("korikJournal.buttons.exportPdf")}
             </Button>
             <Button
               variant="solid"
@@ -355,7 +357,7 @@ export default function NosozAdd() {
               loading={isFetching}
               onClick={handleExport}
             >
-              Export Excel
+              {t("korikJournal.buttons.exportExcel")}
             </Button>
             <Button
               variant="solid"
@@ -363,7 +365,7 @@ export default function NosozAdd() {
               icon={<PlusOutlined />}
               onClick={handleAdd}
             >
-              Qo'shish
+              {t("korikJournal.buttons.add")}
             </Button>
           </div>
         </div>
@@ -383,7 +385,11 @@ export default function NosozAdd() {
               showSizeChanger: true,
               pageSizeOptions: ["5", "10", "20", "50"],
               showTotal: (total, range) =>
-                `${range[0]}-${range[1]} dan jami ${total} ta`,
+                t("common.pagination.showTotal", {
+                  from: range[0],
+                  to: range[1],
+                  total,
+                }),
               onChange: (page, pageSize) => {
                 setPagination({ current: page, pageSize });
               },
@@ -396,10 +402,10 @@ export default function NosozAdd() {
                   description={
                     <div className="text-center py-8">
                       <h3 className="text-lg font-medium text-gray-900 mb-2">
-                        Hech narsa topilmadi
+                        {t("common.emptyTitle")}
                       </h3>
                       <p className="text-gray-500">
-                        Hozircha ma'lumotlar mavjud emas
+                        {t("common.emptyDescription")}
                       </p>
                     </div>
                   }
@@ -413,7 +419,7 @@ export default function NosozAdd() {
 
       {/* add Modal */}
       <Modal
-        title="Nosozlik qo'shish"
+        title={t("korikJournal.modals.nosozAdd")}
         open={isAddModal}
         onCancel={() => {
           SetIsAddModal(false);
@@ -424,7 +430,7 @@ export default function NosozAdd() {
         footer={[
           !yakunlashChecked ? (
             <Button key="save" type="primary" onClick={() => formAdd.submit()}>
-              Saqlash
+              {t("korikJournal.buttons.save")}
             </Button>
           ) : (
             <Button
@@ -433,11 +439,11 @@ export default function NosozAdd() {
               danger
               onClick={() => formAdd.submit()}
             >
-              Yakunlash
+              {t("korikJournal.buttons.finish")}
             </Button>
           ),
           <Button key="cancel" onClick={() => SetIsAddModal(false)}>
-            Bekor qilish
+            {t("korikJournal.buttons.cancel")}
           </Button>,
         ]}
       >
@@ -449,11 +455,16 @@ export default function NosozAdd() {
           {/* Tarkib */}
           <Form.Item
             name="tarkib"
-            label="Tarkib raqami kiriting"
-            rules={[{ required: true, message: "Tarkib raqamini kiriting!" }]}
+            label={t("korikJournal.nosoz.form.stockNumberLabel")}
+            rules={[
+              {
+                required: true,
+                message: t("korikJournal.nosoz.form.stockNumberRequired"),
+              },
+            ]}
           >
             <Select
-              placeholder="Tarkib raqamini tanlang"
+              placeholder={t("korikJournal.nosoz.form.stockNumberPlaceholder")}
               showSearch
               optionFilterProp="children"
               filterOption={(input, option) =>
@@ -471,11 +482,16 @@ export default function NosozAdd() {
           {/* Kamchiliklar */}
           <Form.Item
             name="nosozliklar_haqida"
-            label="Nosozlik turi"
-            rules={[{ required: true, message: "Nosozlik turini kiriting!" }]}
+            label={t("korikJournal.nosoz.form.nosozTypeLabel")}
+            rules={[
+              {
+                required: true,
+                message: t("korikJournal.nosoz.form.nosozTypeRequired"),
+              },
+            ]}
           >
             <Select
-              placeholder="Nosozlik turini tanlang"
+              placeholder={t("korikJournal.nosoz.form.nosozTypePlaceholder")}
               showSearch
               optionFilterProp="children"
               filterOption={(input, option) =>
@@ -491,10 +507,13 @@ export default function NosozAdd() {
           </Form.Item>
 
           {/* Ehtiyot qismlar */}
-          <Form.Item name="ehtiyot_qismlar" label="Ehtiyot qismlarni tanlang">
+          <Form.Item
+            name="ehtiyot_qismlar"
+            label={t("korikJournal.nosoz.form.ehtiyotPartsLabel")}
+          >
             <Select
               mode="multiple"
-              placeholder="Ehtiyot qismlarni tanlang"
+              placeholder={t("korikJournal.nosoz.form.ehtiyotPartsPlaceholder")}
               value={selectedEhtiyot}
               onChange={(values) => {
                 // yangi qo‘shilgan itemni aniqlaymiz
@@ -566,19 +585,24 @@ export default function NosozAdd() {
           {/* Bartaraf etilgan kamchiliklar */}
           <Form.Item
             name="bartaraf_etilgan_nosozliklar"
-            label="Bartaraf etilgan nosozlik xulosasi"
-            rules={[{ required: true, message: "Ma'lumot kiriting!" }]}
+            label={t("korikJournal.nosoz.form.bartarafResultLabel")}
+            rules={[
+              {
+                required: true,
+                message: t("korikJournal.nosoz.form.bartarafResultRequired"),
+              },
+            ]}
           >
             <Input.TextArea
               rows={3}
-              placeholder="Bartaraf etilgan nosozlik xulosasi"
+              placeholder={t("korikJournal.nosoz.form.bartarafResultPlaceholder")}
             />
           </Form.Item>
 
           {/* Yakunlash */}
           <Form.Item
             name="yakunlash"
-            label="Yakunlashni xoxlasangiz akt faylni yuklang?"
+            label={t("korikJournal.nosoz.form.finishSwitchLabel")}
             valuePropName="checked"
           >
             <Switch
@@ -591,13 +615,16 @@ export default function NosozAdd() {
           {yakunlashChecked && (
             <Form.Item
               name="akt_file"
-              label="Akt fayl"
+              label={t("korikJournal.nosoz.form.aktFileLabel")}
               valuePropName="fileList"
               getValueFromEvent={(e) =>
                 Array.isArray(e) ? e : e && e.fileList
               }
               rules={[
-                { required: true, message: "Akt fayl yuklash majburiy!" },
+                {
+                  required: true,
+                  message: t("korikJournal.nosoz.form.aktFileRequired"),
+                },
               ]}
             >
               <Upload
@@ -606,7 +633,9 @@ export default function NosozAdd() {
                 maxCount={1}
                 beforeUpload={() => false}
               >
-                <Button icon={<UploadOutlined />}>Akt fayl yuklash</Button>
+                <Button icon={<UploadOutlined />}>
+                  {t("korikJournal.buttons.uploadAkt")}
+                </Button>
               </Upload>
             </Form.Item>
           )}
@@ -614,16 +643,21 @@ export default function NosozAdd() {
           {/* Password */}
           <Form.Item
             name="password"
-            label="Parol"
-            rules={[{ required: true, message: "Parolni kiriting!" }]}
+            label={t("korikJournal.nosoz.form.passwordLabel")}
+            rules={[
+              {
+                required: true,
+                message: t("korikJournal.nosoz.form.passwordRequired"),
+              },
+            ]}
           >
-            <Input.Password placeholder="Parol" />
+            <Input.Password placeholder={t("korikJournal.nosoz.form.passwordPlaceholder")} />
           </Form.Item>
         </Form>
       </Modal>
 
       <Modal
-        title="Miqdor kiriting"
+        title={t("korikJournal.modals.amount")}
         open={amountModalOpen}
         onCancel={() => setAmountModalOpen(false)}
         footer={null}
@@ -644,7 +678,7 @@ export default function NosozAdd() {
               disabled={!amounts[currentSelecting]} // input bo‘sh bo‘lsa disable
               onClick={() => setAmountModalOpen(false)}
             >
-              Saqlash
+              {t("korikJournal.buttons.save")}
             </Button>
           </div>
         )}

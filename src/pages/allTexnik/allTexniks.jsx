@@ -19,8 +19,10 @@ import dayjs from "dayjs";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast, Toaster } from "sonner";
+import { useLanguage } from "@/context/language-context";
 
 export default function AllTexnikKoriklar() {
+  const { t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({
@@ -51,9 +53,9 @@ export default function AllTexnikKoriklar() {
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
-      toast.success("Excel fayl muvaffaqiyatli yuklab olindi");
+      toast.success(t("allTexnik.excelSuccess"));
     } catch (error) {
-      toast.error("Excel yuklab olishda xatolik yuz berdi");
+      toast.error(t("allTexnik.excelError"));
       console.log(error);
     }
   };
@@ -69,9 +71,9 @@ export default function AllTexnikKoriklar() {
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
-      toast.success("PDF fayl muvaffaqiyatli yuklab olindi");
+      toast.success(t("allTexnik.pdfSuccess"));
     } catch (error) {
-      toast.error("PDF yuklab olishda xatolik yuz berdi");
+      toast.error(t("allTexnik.pdfError"));
       console.log(error);
     }
   };
@@ -87,9 +89,9 @@ export default function AllTexnikKoriklar() {
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
-      toast.success("PDF fayl muvaffaqiyatli yuklab olindi");
+      toast.success(t("allTexnik.pdfSuccess"));
     } catch (error) {
-      toast.error("PDF yuklab olishda xatolik yuz berdi");
+      toast.error(t("allTexnik.pdfError"));
       console.log(error);
     }
   };
@@ -122,7 +124,7 @@ export default function AllTexnikKoriklar() {
   };
   const columns = [
     {
-      title: "№",
+      title: t("allTexnik.columns.index"),
       dataIndex: "index",
       key: "index",
       align: "center",
@@ -130,7 +132,7 @@ export default function AllTexnikKoriklar() {
       render: (_, __, index) => <strong>{index + 1}</strong>,
     },
     {
-      title: "Tarkib nomi",
+      title: t("allTexnik.columns.stockName"),
       key: "tarkib_raqami",
       width: 150,
       render: (_, record) => (
@@ -141,7 +143,7 @@ export default function AllTexnikKoriklar() {
     },
 
     {
-      title: "Kirgan vaqti",
+      title: t("allTexnik.columns.enteredAt"),
       dataIndex: "created_at",
       key: "created_at",
       width: 140,
@@ -153,20 +155,20 @@ export default function AllTexnikKoriklar() {
       sorter: (a, b) => dayjs(a.created_at).unix() - dayjs(b.created_at).unix(),
     },
     {
-      title: "Yaratuvchi",
+      title: t("allTexnik.columns.creator"),
       dataIndex: "created_by",
       key: "created_by",
       width: 120,
       render: (text) => <div className="text-sm text-gray-700">{text}</div>,
     },
     {
-      title: "Amallar",
+      title: t("allTexnik.columns.actions"),
       key: "actions",
       width: 80,
       fixed: "right",
       align: "center",
       render: (_, record) => (
-        <Tooltip title="Batafsil ko'rish">
+        <Tooltip title={t("allTexnik.tooltips.view")}>
           <Button
             type="text"
             icon={<EyeFilled />}
@@ -179,7 +181,7 @@ export default function AllTexnikKoriklar() {
   ];
   const columnsTwo = [
     {
-      title: "№",
+      title: t("allTexnik.columns.index"),
       dataIndex: "index",
       key: "index",
       align: "center",
@@ -187,7 +189,7 @@ export default function AllTexnikKoriklar() {
       render: (_, __, index) => <strong>{index + 1}</strong>,
     },
     {
-      title: "Tarkib raqami",
+      title: t("allTexnik.columns.stockName"),
       dataIndex: "tarkib_raqami",
       key: "tarkib_raqami",
       width: 180,
@@ -198,7 +200,7 @@ export default function AllTexnikKoriklar() {
       ),
     },
     {
-      title: "Tamir turi",
+      title: t("allTexnik.columns.repairType"),
       dataIndex: "tamir_turi",
       key: "tamir_turi",
       width: 120,
@@ -212,7 +214,7 @@ export default function AllTexnikKoriklar() {
     },
 
     {
-      title: "Kirgan vaqti",
+      title: t("allTexnik.columns.enteredAt"),
       dataIndex: "created_at",
       key: "created_at",
       width: 140,
@@ -224,20 +226,20 @@ export default function AllTexnikKoriklar() {
       sorter: (a, b) => dayjs(a.created_at).unix() - dayjs(b.created_at).unix(),
     },
     {
-      title: "Yaratuvchi",
+      title: t("allTexnik.columns.creator"),
       dataIndex: "created_by",
       key: "created_by",
       width: 120,
       render: (text) => <div className="text-sm text-gray-700">{text}</div>,
     },
     {
-      title: "Amallar",
+      title: t("allTexnik.columns.actions"),
       key: "actions",
       width: 80,
       fixed: "right",
       align: "center",
       render: (_, record) => (
-        <Tooltip title="Batafsil ko'rish">
+        <Tooltip title={t("allTexnik.tooltips.view")}>
           <Button
             type="text"
             icon={<EyeFilled />}
@@ -258,7 +260,7 @@ export default function AllTexnikKoriklar() {
       <Toaster position="bottom-center" richColors />
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 mb-2">
-          Hozirgi barcha texnik ko'riklar va nosozliklar ro'yxati
+          {t("allTexnik.pageTitle")}
         </h1>
       </div>
 
@@ -273,7 +275,7 @@ export default function AllTexnikKoriklar() {
                 >
                   <span className="flex items-center gap-2">
                     <FilterOutlined className="text-lg" />
-                    Nosozliklar
+                    {t("allTexnik.tabs.nosozliklar")}
                   </span>
                 </TabsTrigger>
                 <TabsTrigger
@@ -282,7 +284,7 @@ export default function AllTexnikKoriklar() {
                 >
                   <span className="flex items-center gap-2">
                     <CalendarOutlined className="text-lg" />
-                    Texnik Ko'riklar
+                    {t("allTexnik.tabs.texnikKoriklar")}
                   </span>
                 </TabsTrigger>
               </TabsList>
@@ -304,7 +306,11 @@ export default function AllTexnikKoriklar() {
                     total: data?.nosozlikda_tarkiblar?.length || 0,
                     pageSizeOptions: ["5", "10", "20", "50"],
                     showTotal: (total, range) =>
-                      `${range[0]}-${range[1]} dan jami ${total} ta`,
+                      t("common.pagination.showTotal", {
+                        from: range[0],
+                        to: range[1],
+                        total,
+                      }),
                     onChange: (page, pageSize) => {
                       setPagination({ current: page, pageSize });
                     },
@@ -318,10 +324,10 @@ export default function AllTexnikKoriklar() {
                         description={
                           <div className="text-center py-12">
                             <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                              Hech narsa topilmadi
+                              {t("common.emptyTitle")}
                             </h3>
                             <p className="text-gray-500">
-                              Hozircha nosozliklar mavjud emas
+                              {t("allTexnik.empty.nosozliklar")}
                             </p>
                           </div>
                         }
@@ -342,7 +348,7 @@ export default function AllTexnikKoriklar() {
                     onClick={handlePDFNosoz}
                     className="rounded-lg"
                   >
-                    PDF Yuklab Olish (Nosozliklar)
+                    {t("allTexnik.pdfNosozDownload")}
                   </Button>
                 </div>
               </div>
@@ -364,7 +370,11 @@ export default function AllTexnikKoriklar() {
                     total: data?.texnik_korikda_tarkiblar?.length || 0,
                     pageSizeOptions: ["5", "10", "20", "50"],
                     showTotal: (total, range) =>
-                      `${range[0]}-${range[1]} dan jami ${total} ta`,
+                      t("common.pagination.showTotal", {
+                        from: range[0],
+                        to: range[1],
+                        total,
+                      }),
                     onChange: (page, pageSize) => {
                       setPagination({ current: page, pageSize });
                     },
@@ -378,10 +388,10 @@ export default function AllTexnikKoriklar() {
                         description={
                           <div className="text-center py-12">
                             <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                              Hech narsa topilmadi
+                              {t("common.emptyTitle")}
                             </h3>
                             <p className="text-gray-500">
-                              Hozircha texnik ko'riklar mavjud emas
+                              {t("allTexnik.empty.texnikKoriklar")}
                             </p>
                           </div>
                         }
@@ -402,7 +412,7 @@ export default function AllTexnikKoriklar() {
                     onClick={handlePDFTexnik}
                     className="rounded-lg"
                   >
-                    PDF Yuklab Olish (Texnik ko'rik)
+                    {t("allTexnik.pdfTexnikDownload")}
                   </Button>
                 </div>
               </div>

@@ -28,8 +28,10 @@ import {
 import Loading from "@/components/loading/loading";
 import { toast, Toaster } from "sonner";
 import GoBack from "@/components/GoBack";
+import { useLanguage } from "@/context/language-context";
 
 export default function Ehtiyotqismlar() {
+  const { t } = useLanguage();
   const [isEditModal, setIsEditModal] = useState(false);
   const [editingDepo, setEditingDepo] = useState(null); // tahrir qilinayotgan depo
   const [formEdit] = Form.useForm();
@@ -83,14 +85,14 @@ export default function Ehtiyotqismlar() {
 
     try {
       await addtarkib(formData).unwrap();
-      toast.success("Ehtiyot qism muvaffaqiyatli qo‘shildi!");
+      toast.success(t("ehtiyotQismlar.toasts.addSuccess"));
       SetIsAddModal(false);
       formAdd.resetFields();
     } catch (err) {
       toast.error(
         err?.data?.message ||
           err?.data?.ehtiyotqism_nomi ||
-          "Xatolik yuz berdi!"
+          t("ehtiyotQismlar.toasts.addError")
       );
     }
   };
@@ -108,7 +110,7 @@ export default function Ehtiyotqismlar() {
   }
 
   if (isError) {
-    toast.error("Xato obyekt:", error);
+    toast.error(t("ehtiyotQismlar.toasts.addError"));
   }
 
   const handleAdd = () => {
@@ -128,7 +130,7 @@ export default function Ehtiyotqismlar() {
 
   const columns = [
     {
-      title: "№",
+      title: t("ehtiyotQismlar.columns.index"),
       dataIndex: "index",
       key: "index",
       align: "center",
@@ -136,25 +138,25 @@ export default function Ehtiyotqismlar() {
       render: (_, __, index) => <strong>{index + 1}</strong>,
     },
     {
-      title: "Ehtiyot qism nomi",
+      title: t("ehtiyotQismlar.columns.name"),
       key: "ehtiyotqism_nomi",
       dataIndex: "ehtiyotqism_nomi",
       width: 150,
     },
     {
-      title: "Depo nomi",
+      title: t("ehtiyotQismlar.columns.depotName"),
       dataIndex: "depo_nomi",
       key: "depo",
       width: 150,
     },
     {
-      title: "Nomenklatura raqami",
+      title: t("ehtiyotQismlar.columns.nomenclature"),
       dataIndex: "nomenklatura_raqami",
       key: "nomenklatura_raqami",
       width: 150,
     },
     {
-      title: "Miqdori",
+      title: t("ehtiyotQismlar.columns.quantity"),
       // dataIndex: "birligi",
       key: "birligi",
       width: 150,
@@ -197,19 +199,19 @@ export default function Ehtiyotqismlar() {
         >
           {record.jami_miqdor}{" "}
           {record.birligi === "dona"
-            ? "Dona"
+            ? t("ehtiyotQismlar.units.dona")
             : record.birligi === "para"
-            ? "Para"
+            ? t("ehtiyotQismlar.units.para")
             : record.birligi === "litr"
-            ? "Litr"
+            ? t("ehtiyotQismlar.units.litr")
             : record.birligi === "metr"
-            ? "Metr"
+            ? t("ehtiyotQismlar.units.metr")
             : "-"}{" "}
         </span>
       ),
     },
     {
-      title: "Yaratuvchi",
+      title: t("ehtiyotQismlar.columns.creator"),
       key: "created_by",
       width: 100,
       render: (_, record) => (
@@ -221,7 +223,7 @@ export default function Ehtiyotqismlar() {
       ),
     },
     {
-      title: "Yaratilgan sana",
+      title: t("ehtiyotQismlar.columns.createdAt"),
       dataIndex: "created_at",
       key: "created_at",
       width: 150,
@@ -234,20 +236,20 @@ export default function Ehtiyotqismlar() {
       sorter: (a, b) => dayjs(a.created_at).unix() - dayjs(b.created_at).unix(),
     },
     {
-      title: "Amallar",
+      title: t("ehtiyotQismlar.columns.actions"),
       key: "actions",
       width: 150,
       fixed: "right",
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="Tahrirlash">
+          <Tooltip title={t("ehtiyotQismlar.tooltips.edit")}>
             <Button
               type="text"
               icon={<EditOutlined />}
               onClick={() => handleEdit(record)}
             />
           </Tooltip>
-          <Tooltip title="Ehtiyot qismlari haqida batafsil ko'rish">
+          <Tooltip title={t("ehtiyotQismlar.tooltips.view")}>
             <Button
               type="text"
               icon={<EyeFilled />}
@@ -266,11 +268,11 @@ export default function Ehtiyotqismlar() {
         <div className="p-4 border-b border-gray-200 w-full flex justify-between items-center">
           <div className="flex items-center gap-4 justify-center">
             <h1 className="text-3xl font-bold text-gray-900">
-              Ehtiyot qismlarini ro'yxatga olish
+              {t("ehtiyotQismlar.pageTitle")}
             </h1>
           </div>
           <Input.Search
-            placeholder="Tarkib raqami bo‘yicha qidirish..."
+            placeholder={t("ehtiyotQismlar.searchPlaceholder")}
             allowClear
             onSearch={(value) => {
               setPagination((prev) => ({ ...prev, current: 1 })); // 1-sahifaga qaytamiz
@@ -285,7 +287,7 @@ export default function Ehtiyotqismlar() {
               icon={<PlusOutlined />}
               onClick={handleAdd}
             >
-              Qo'shish
+              {t("ehtiyotQismlar.addButton")}
             </Button>
           </div>
         </div>
@@ -304,7 +306,11 @@ export default function Ehtiyotqismlar() {
               total: pagination.total,
               pageSizeOptions: ["5", "10", "20", "50"],
               showTotal: (total, range) =>
-                `${range[0]}-${range[1]} dan jami ${total} ta`,
+                t("common.pagination.showTotal", {
+                  from: range[0],
+                  to: range[1],
+                  total,
+                }),
             }}
             onChange={handleTableChange}
             scroll={{ x: 1200 }}
@@ -315,10 +321,10 @@ export default function Ehtiyotqismlar() {
                   description={
                     <div className="text-center py-8">
                       <h3 className="text-lg font-medium text-gray-900 mb-2">
-                        Hech narsa topilmadi
+                        {t("common.emptyTitle")}
                       </h3>
                       <p className="text-gray-500">
-                        Hozircha ma'lumotlar mavjud emas
+                        {t("common.emptyDescription")}
                       </p>
                     </div>
                   }
@@ -332,11 +338,11 @@ export default function Ehtiyotqismlar() {
 
       {/* Edit Modal */}
       <Modal
-        title="Ehtiyot qismni tahrirlash"
+        title={t("ehtiyotQismlar.modals.editTitle")}
         open={isEditModal}
         onCancel={() => setIsEditModal(false)}
-        okText="Saqlash"
-        cancelText="Bekor qilish"
+        okText={t("ehtiyotQismlar.modals.save")}
+        cancelText={t("ehtiyotQismlar.modals.cancel")}
         onOk={() => formEdit.submit()} // OK bosilganda form submit bo‘ladi
       >
         <Form
@@ -350,58 +356,60 @@ export default function Ehtiyotqismlar() {
             formData.append("depo", values.depo);
             try {
               await updateDepo({ id: editingDepo.id, data: formData }).unwrap();
-              toast.success("Ehtiyot qismlar muvaffaqiyatli tahrirlandi!");
+              toast.success(t("ehtiyotQismlar.toasts.editSuccess"));
               setIsEditModal(false);
             } catch (err) {
               console.error(err);
-              message.error("Xatolik yuz berdi!");
+              message.error(t("ehtiyotQismlar.toasts.editError"));
             }
           }}
         >
           <Form.Item
             name="ehtiyotqism_nomi"
-            label="Ehtiyot qism nomi"
+            label={t("ehtiyotQismlar.form.nameLabel")}
             rules={[
-              { required: true, message: "Ehtiyot qism nomi yozish majburiy!" },
+              { required: true, message: t("ehtiyotQismlar.form.nameRequired") },
             ]}
           >
-            <Input placeholder="Ehtiyot qism nomini yozing..." />
+            <Input placeholder={t("ehtiyotQismlar.form.namePlaceholder")} />
           </Form.Item>
 
           <Form.Item
             name="nomenklatura_raqami"
-            label="Nomenklatura raqami"
+            label={t("ehtiyotQismlar.form.nomenclatureLabel")}
             rules={[
               {
                 required: true,
-                message: "Nomenklatura raqamini kiritish majburiy!",
+                message: t("ehtiyotQismlar.form.nomenclatureRequired"),
               },
             ]}
           >
-            <Input placeholder="Nomenklatura raqamini yozing..." />
+            <Input placeholder={t("ehtiyotQismlar.form.nomenclaturePlaceholder")} />
           </Form.Item>
 
           <Form.Item
             name="birligi"
-            label="Birligi"
-            rules={[{ required: true, message: "Birlikni kiritish majburiy!" }]}
+            label={t("ehtiyotQismlar.form.unitLabel")}
+            rules={[
+              { required: true, message: t("ehtiyotQismlar.form.unitSelectRequired") },
+            ]}
           >
-            <Select placeholder="Birlikni tanlang">
-              <Option value="dona">Dona</Option>
-              <Option value="para">Para</Option>
-              <Option value="metr">Metr</Option>
-              <Option value="litr">Litr</Option>
+            <Select placeholder={t("ehtiyotQismlar.form.unitPlaceholder")}>
+              <Option value="dona">{t("ehtiyotQismlar.units.dona")}</Option>
+              <Option value="para">{t("ehtiyotQismlar.units.para")}</Option>
+              <Option value="metr">{t("ehtiyotQismlar.units.metr")}</Option>
+              <Option value="litr">{t("ehtiyotQismlar.units.litr")}</Option>
             </Select>
           </Form.Item>
 
           <Form.Item
             name="depo"
-            label="Depo nomi"
+            label={t("ehtiyotQismlar.form.depotLabel")}
             rules={[
-              { required: true, message: "Depo nomini tanlash majburiy!" },
+              { required: true, message: t("ehtiyotQismlar.form.depotRequired") },
             ]}
           >
-            <Select placeholder="Depo nomini tanlang">
+            <Select placeholder={t("ehtiyotQismlar.form.depotPlaceholder")}>
               {dataDepo?.results?.map((item) => (
                 <Option key={item.id} value={item.id}>
                   {item.depo_nomi}
@@ -414,62 +422,64 @@ export default function Ehtiyotqismlar() {
 
       {/* View Modal */}
       <Modal
-        title="Ehtiyot qismini qo'shish"
+        title={t("ehtiyotQismlar.modals.addTitle")}
         open={isAddModal}
         onCancel={() => {
           SetIsAddModal(false);
           formAdd.resetFields();
         }}
-        okText="Saqlash"
-        cancelText="Bekor qilish"
+        okText={t("ehtiyotQismlar.modals.save")}
+        cancelText={t("ehtiyotQismlar.modals.cancel")}
         width={600}
         onOk={() => formAdd.submit()}
       >
         <Form form={formAdd} layout="vertical" onFinish={handleSubmit}>
           <Form.Item
             name="ehtiyotqism_nomi"
-            label="Ehtiyot qism nomi"
+            label={t("ehtiyotQismlar.form.nameLabel")}
             rules={[
-              { required: true, message: "Ehtiyot qism nomi yozish majburiy!" },
+              { required: true, message: t("ehtiyotQismlar.form.nameRequired") },
             ]}
           >
-            <Input placeholder="Ehtiyot qism nomini yozing..." />
+            <Input placeholder={t("ehtiyotQismlar.form.namePlaceholder")} />
           </Form.Item>
 
           <Form.Item
             name="nomenklatura_raqami"
-            label="Nomenklatura raqami"
+            label={t("ehtiyotQismlar.form.nomenclatureLabel")}
             rules={[
               {
                 required: true,
-                message: "Nomenklatura raqamini kiritish majburiy!",
+                message: t("ehtiyotQismlar.form.nomenclatureRequired"),
               },
             ]}
           >
-            <Input placeholder="Nomenklatura raqamini yozing..." />
+            <Input placeholder={t("ehtiyotQismlar.form.nomenclaturePlaceholder")} />
           </Form.Item>
 
           <Form.Item
             name="birligi"
-            label="Birligi"
-            rules={[{ required: true, message: "Birlikni tanlash majburiy!" }]}
+            label={t("ehtiyotQismlar.form.unitLabel")}
+            rules={[
+              { required: true, message: t("ehtiyotQismlar.form.unitSelectRequired") },
+            ]}
           >
-            <Select placeholder="Birlikni tanlang">
-              <Option value="dona">Dona</Option>
-              <Option value="para">Para</Option>
-              <Option value="metr">Metr</Option>
-              <Option value="litr">Litr</Option>
+            <Select placeholder={t("ehtiyotQismlar.form.unitPlaceholder")}>
+              <Option value="dona">{t("ehtiyotQismlar.units.dona")}</Option>
+              <Option value="para">{t("ehtiyotQismlar.units.para")}</Option>
+              <Option value="metr">{t("ehtiyotQismlar.units.metr")}</Option>
+              <Option value="litr">{t("ehtiyotQismlar.units.litr")}</Option>
             </Select>
           </Form.Item>
 
           <Form.Item
             name="depo"
-            label="Depo nomi"
+            label={t("ehtiyotQismlar.form.depotLabel")}
             rules={[
-              { required: true, message: "Depo nomini tanlash majburiy!" },
+              { required: true, message: t("ehtiyotQismlar.form.depotRequired") },
             ]}
           >
-            <Select placeholder="Depo nomini tanlang">
+            <Select placeholder={t("ehtiyotQismlar.form.depotPlaceholder")}>
               {dataDepo?.results?.map((item) => (
                 <Option key={item.id} value={item.id}>
                   {item.depo_nomi}

@@ -22,7 +22,9 @@ import { toast, Toaster } from "sonner";
 import { Eye } from "lucide-react";
 import GoBack from "@/components/GoBack";
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "@/context/language-context";
 export default function TamirturiJurnali({ datas, tarkib }) {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 20;
@@ -37,7 +39,7 @@ export default function TamirturiJurnali({ datas, tarkib }) {
   );
   const handlepdf = async (id) => {
     const blob = await exportPDF(id).unwrap();
-    toast.success("Pdf fayli muvaffaqiyatli yuklandi");
+    toast.success(t("harakatTarkibiHaqida.pdfSuccessMsg"));
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -52,14 +54,14 @@ export default function TamirturiJurnali({ datas, tarkib }) {
 
   const columns = [
     {
-      title: "ID",
+      title: t("harakatTarkibiHaqida.columns.id"),
       dataIndex: "id",
       key: "id",
       width: 80,
       sorter: (a, b) => a.id - b.id,
     },
     {
-      title: "Kirgan vaqti",
+      title: t("harakatTarkibiHaqida.columns.enteredAtTexnik"),
       dataIndex: "created_at",
       key: "created_at",
       width: 150,
@@ -72,7 +74,7 @@ export default function TamirturiJurnali({ datas, tarkib }) {
       sorter: (a, b) => dayjs(a.created_at).unix() - dayjs(b.created_at).unix(),
     },
     {
-      title: "Chiqgan vaqti",
+      title: t("harakatTarkibiHaqida.columns.exitedAtTexnik"),
       dataIndex: "chiqqan_vaqti",
       key: "chiqqan_vaqti",
       width: 150,
@@ -85,14 +87,18 @@ export default function TamirturiJurnali({ datas, tarkib }) {
       sorter: (a, b) => dayjs(a.created_at).unix() - dayjs(b.created_at).unix(),
     },
     {
-      title: "Kim (kimlar) tomonidan texnik ko'rik o'tkazilgan",
+      title: t("harakatTarkibiHaqida.columns.inspector"),
       dataIndex: "created_by",
       key: "created_by",
       width: 250,
       render: (_, record) => {
         const users = record?.steps?.results;
         if (!users || users.length === 0) {
-          return <span className="text-gray-400">Ma'lumot yo‘q</span>;
+          return (
+            <span className="text-gray-400">
+              {t("harakatTarkibiHaqida.noUserInfo")}
+            </span>
+          );
         }
 
         // Takrorlanmas foydalanuvchilar ro'yxati
@@ -115,13 +121,13 @@ export default function TamirturiJurnali({ datas, tarkib }) {
       },
     },
     {
-      title: "Yuklash",
+      title: t("harakatTarkibiHaqida.columns.download"),
       key: "actions",
       width: 200,
       fixed: "right",
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="Akt faylini yuklab olish">
+          <Tooltip title={t("harakatTarkibiHaqida.tooltips.aktDownload")}>
             <Button
               variant="solid"
               color="geekblue"
@@ -131,16 +137,16 @@ export default function TamirturiJurnali({ datas, tarkib }) {
                 const link = document.createElement("a");
                 link.href = record.akt_file;
                 link.download = "";
-                toast.success("Akt fayli muvaffaqiyatli yuklandi");
+                toast.success(t("harakatTarkibiHaqida.aktSuccess"));
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
               }}
             >
-              Akt fayl
+              {t("harakatTarkibiHaqida.aktFile")}
             </Button>
           </Tooltip>
-          <Tooltip title="Dastur ishlab chiqgan PDF formatini yuklab olish">
+          <Tooltip title={t("harakatTarkibiHaqida.tooltips.pdfFormat")}>
             <Button
               variant="solid"
               color="volcano"
@@ -149,27 +155,27 @@ export default function TamirturiJurnali({ datas, tarkib }) {
               onClick={() => handlepdf(record.id)}
               icon={<CloudDownloadOutlined />}
             >
-              PDF
+              {t("harakatTarkibiHaqida.pdf")}
             </Button>
           </Tooltip>
         </Space>
       ),
     },
     {
-      title: "Batafsil ko'rish",
+      title: t("harakatTarkibiHaqida.columns.view"),
       key: "actions",
       width: 100,
       fixed: "right",
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="Dastur ishlab chiqgan PDF formatini yuklab olish">
+          <Tooltip title={t("harakatTarkibiHaqida.tooltips.viewDetails")}>
             <Button
               variant="solid"
               color="primary"
               onClick={() => handleWindows(record.id)}
               icon={<EyeFilled />}
             >
-              Yana ko'rish
+              {t("harakatTarkibiHaqida.anotherView")}
             </Button>
           </Tooltip>
         </Space>
@@ -192,7 +198,7 @@ export default function TamirturiJurnali({ datas, tarkib }) {
         <div className="p-4 border-b border-gray-200 w-full flex justify-between items-center">
           <div className="flex items-center gap-4 justify-center">
             <h1 className="text-3xl font-bold text-gray-900">
-              {datas} texnik ko‘rigi tarixi
+              {datas} {t("harakatTarkibiHaqida.texnikJurnalTitleSuffix")}
             </h1>
           </div>
         </div>
@@ -213,10 +219,10 @@ export default function TamirturiJurnali({ datas, tarkib }) {
                   description={
                     <div className="text-center py-8">
                       <h3 className="text-lg font-medium text-gray-900 mb-2">
-                        Hech narsa topilmadi
+                        {t("common.emptyTitle")}
                       </h3>
                       <p className="text-gray-500">
-                        Hozircha ma’lumotlar mavjud emas
+                        {t("common.emptyDescription")}
                       </p>
                     </div>
                   }

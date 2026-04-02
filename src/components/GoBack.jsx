@@ -1,8 +1,10 @@
 import React from "react";
 import { ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/context/language-context";
 
 export default function GoBack() {
+  const { t } = useLanguage();
   const handleGoBack = () => {
     if (window.history.length > 1) {
       window.history.back();
@@ -22,7 +24,9 @@ export default function GoBack() {
                  transition-all duration-300 ease-out"
     >
       <ArrowLeft className="w-5 h-5" />
-      <span className="text-sm font-medium tracking-wide">Ortga qaytish</span>
+      <span className="text-sm font-medium tracking-wide">
+        {t("common.goBack")}
+      </span>
     </motion.button>
   );
 }

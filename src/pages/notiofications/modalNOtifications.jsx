@@ -1,204 +1,368 @@
-import { useState, useEffect } from "react";
+import { useLanguage } from '@/context/language-context'
 import {
-  useEditNotificationsMutation,
-  useGetNotificationNosozlikQuery,
-} from "@/services/api";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+	useEditNotificationsMutation,
+	useGetNotificationNosozlikQuery,
+} from '@/services/api'
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Wrench, Package2, AlertTriangle, Bell } from "lucide-react";
-import { toast } from "sonner";
+	AppstoreOutlined,
+	BellOutlined,
+	CheckCircleFilled,
+	ClockCircleOutlined,
+	ToolOutlined,
+	WarningOutlined,
+} from '@ant-design/icons'
+import {
+	Avatar,
+	Badge,
+	Button,
+	Card,
+	Empty,
+	List,
+	Modal,
+	Space,
+	Spin,
+	Tabs,
+	Tag,
+	Tooltip,
+	Typography,
+} from 'antd'
+import { useEffect, useMemo, useState } from 'react'
+import { toast } from 'sonner'
 
-export default function NotificationWidget() {
-  const { data, isLoading } = useGetNotificationNosozlikQuery();
-  const [notifications, setNotifications] = useState([]);
-  const [unreadNotifications, setUnreadNotifications] = useState([]);
-  const [isOpen, setIsOpen] = useState(false);
-  const [editnotif, { isLoading: loads }] = useEditNotificationsMutation();
+const { Text, Title } = Typography
 
-  useEffect(() => {
-    if (data) {
-      const all = [
-        ...(data?.texnik_korik || []).map((n) => ({
-          ...n,
-          type: "texnik_korik",
-        })),
-        ...(data?.ehtiyot_qism || []).map((n) => ({
-          ...n,
-          type: "ehtiyot_qism",
-        })),
-        ...(data?.nosozlik || []).map((n) => ({ ...n, type: "nosozlik" })),
-      ];
-      setNotifications(all);
-      setUnreadNotifications(all.filter((n) => !n.is_read));
-    }
-  }, [data]);
+const normalizeNotifications = data => {
+	const all = [
+		...(data?.texnik_korik || []).map(item => ({
+			...item,
+			type: 'texnik_korik',
+		})),
+		...(data?.ehtiyot_qism || []).map(item => ({
+			...item,
+			type: 'ehtiyot_qism',
+		})),
+		...(data?.nosozlik || []).map(item => ({ ...item, type: 'nosozlik' })),
+	]
 
-  const getColor = (type) => {
-    switch (type) {
-      case "texnik_korik":
-        return "bg-yellow-50 border-yellow-200 hover:bg-yellow-100/50";
-      case "ehtiyot_qism":
-        return "bg-purple-50 border-purple-200 hover:bg-purple-100/50";
-      case "nosozlik":
-        return "bg-red-50 border-red-200 hover:bg-red-100/50";
-      default:
-        return "bg-gray-50 border-gray-200 hover:bg-gray-100/50";
-    }
-  };
+	return all.sort((a, b) => {
+		if (a.is_read !== b.is_read) {
+			return Number(a.is_read) - Number(b.is_read)
+		}
+		const aDate = new Date(a.created_at || a.createdAt || 0).getTime()
+		const bDate = new Date(b.created_at || b.createdAt || 0).getTime()
+		return bDate - aDate
+	})
+}
 
-  const getIcon = (type) => {
-    switch (type) {
-      case "texnik_korik":
-        return <Wrench className="text-yellow-600" size={18} />;
-      case "ehtiyot_qism":
-        return <Package2 className="text-purple-600" size={18} />;
-      case "nosozlik":
-        return <AlertTriangle className="text-red-600" size={18} />;
-      default:
-        return <AlertTriangle className="text-gray-500" size={18} />;
-    }
-  };
+const formatDate = value => {
+	if (!value) return ''
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) return ''
+	return date.toLocaleString('uz-UZ', {
+		day: '2-digit',
+		month: '2-digit',
+		year: 'numeric',
+		hour: '2-digit',
+		minute: '2-digit',
+	})
+}
 
-  const handleRead = async (id) => {
-    try {
-      const payloads = {
-        type: "nosozlik",
-        title: "string",
-        message: "string",
-        nosozlik_turi: "string",
-        count: 2147483647,
-        user: 0,
-        tarkib: 0,
-        ehtiyot_qism: 0,
-      };
-      await editnotif({ id, payloads }).unwrap();
-      toast.success("Xabar o'qildi");
-      setUnreadNotifications(unreadNotifications.filter((n) => n.id !== id));
-    } catch (err) {
-      console.log(err, "err");
-      toast.error("Xabar o'qishda xato");
-    }
-  };
+export default function NotificationWidget({
+	showTrigger = true,
+	defaultOpen = false,
+	forceOpen = false,
+	onOpenChange,
+}) {
+	const { t } = useLanguage()
+	const { data, isLoading } = useGetNotificationNosozlikQuery()
+	const [notifications, setNotifications] = useState([])
+	const [activeTab, setActiveTab] = useState('all')
+	const [isOpen, setIsOpen] = useState(defaultOpen || forceOpen)
+	const [readingId, setReadingId] = useState(null)
+	const [isReadingAll, setIsReadingAll] = useState(false)
+	const [editnotif, { isLoading: isMutating }] = useEditNotificationsMutation()
 
-  if (isLoading || unreadNotifications.length === 0) {
-    return null;
-  }
+	const TYPE_META = {
+		texnik_korik: {
+			label: t('notifications.technicalInspection'),
+			color: '#2563eb',
+			bg: '#eff6ff',
+			border: '#bfdbfe',
+			tag: 'blue',
+			icon: <ToolOutlined />,
+		},
+		ehtiyot_qism: {
+			label: t('notifications.sparePart'),
+			color: '#4338ca',
+			bg: '#eef2ff',
+			border: '#c7d2fe',
+			tag: 'geekblue',
+			icon: <AppstoreOutlined />,
+		},
+		nosozlik: {
+			label: t('notifications.defect'),
+			color: '#0891b2',
+			bg: '#ecfeff',
+			border: '#a5f3fc',
+			tag: 'cyan',
+			icon: <WarningOutlined />,
+		},
+		default: {
+			label: t('notifications.defaultType'),
+			color: '#64748b',
+			bg: '#f8fafc',
+			border: '#e2e8f0',
+			tag: 'default',
+			icon: <WarningOutlined />,
+		},
+	}
 
-  return (
-    <>
-      <div className="fixed bottom-6 right-6 z-40">
-        <button
-          onClick={() => setIsOpen(true)}
-          className="relative group"
-          aria-label="Notifications"
-        >
-          {/* Bell icon with smooth animation */}
-          <div className="relative w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 active:scale-95">
-            <Bell className="text-white" size={24} />
+	useEffect(() => {
+		if (data) {
+			setNotifications(normalizeNotifications(data))
+		}
+	}, [data])
 
-            <Badge
-              className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center p-0 text-xs font-bold animate-pulse"
-              variant="default"
-            >
-              {unreadNotifications.length}
-            </Badge>
-          </div>
+	useEffect(() => {
+		if (forceOpen) {
+			setIsOpen(true)
+		}
+	}, [forceOpen])
 
-          {/* Tooltip on hover */}
-          <div className="absolute bottom-full right-0 mb-2 px-3 py-1 bg-gray-900 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none">
-            {unreadNotifications.length} yangi xabar
-          </div>
-        </button>
-      </div>
+	const unreadNotifications = useMemo(
+		() => notifications.filter(item => !item.is_read),
+		[notifications],
+	)
 
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="max-w-md w-full max-h-[700px] rounded-2xl shadow-2xl animate-in fade-in zoom-in-95 duration-300">
-          <DialogHeader className="border-b pb-4">
-            <div className="flex items-center justify-between">
-              <DialogTitle className="text-xl font-semibold flex items-center gap-2">
-                <Bell className="text-blue-600" size={20} />
-                Bildirishnomalar
-              </DialogTitle>
-            </div>
-          </DialogHeader>
+	const handleModalOpenChange = open => {
+		if (!forceOpen) {
+			setIsOpen(open)
+		}
+		onOpenChange?.(open)
+	}
 
-          <ScrollArea className="h-[450px] pr-4">
-            <div className="space-y-3">
-              {unreadNotifications.map((item, index) => (
-                <Card
-                  key={item.id}
-                  className={`p-4 border rounded-xl transition-all duration-300 cursor-pointer hover:shadow-md ${getColor(
-                    item.type
-                  )} animate-in fade-in slide-in-from-bottom-2`}
-                  style={{
-                    animationDelay: `${index * 50}ms`,
-                  }}
-                >
-                  <div className="flex gap-3">
-                    {/* Icon */}
-                    <div className="flex-shrink-0 mt-1">
-                      {getIcon(item.type)}
-                    </div>
+	const handleRead = async item => {
+		if (!item || item.is_read || isMutating) return
 
-                    {/* Content */}
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-gray-900 text-sm truncate">
-                        {item.title}
-                      </h3>
-                      <p className="text-gray-700 text-xs mt-1 line-clamp-2">
-                        {item.message}
-                      </p>
-                      <span className="text-xs text-red-600 font-medium mt-2 inline-block">
-                        Yangi xabar
-                      </span>
-                    </div>
+		try {
+			setReadingId(item.id)
+			const { type, ...rest } = item
+			const payloads = {
+				...rest,
+				is_read: true,
+			}
+			await editnotif({ id: item.id, payloads }).unwrap()
 
-                    {/* Read button */}
-                    <Button
-                      onClick={() => handleRead(item.id)}
-                      variant="ghost"
-                      size="sm"
-                      className="flex-shrink-0 h-8 px-2 text-xs hover:bg-white/50 transition-colors"
-                      disabled={loads}
-                    >
-                      {loads ? "..." : "O'qish"}
-                    </Button>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </ScrollArea>
+			setNotifications(prev =>
+				prev.map(notification =>
+					notification.id === item.id
+						? { ...notification, is_read: true }
+						: notification,
+				),
+			)
+			toast.success(t('notifications.readSuccess'))
+		} catch (err) {
+			console.log(err, 'err')
+			toast.error(t('notifications.readError'))
+		} finally {
+			setReadingId(null)
+		}
+	}
 
-          <div className="border-t pt-4 flex gap-2 py-5">
-            <Button
-              variant="outline"
-              size="sm"
-              className="flex-1 bg-transparent"
-              onClick={() => setIsOpen(false)}
-            >
-              Yopish
-            </Button>
-            <Button
-              variant="default"
-              size="sm"
-              className="flex-1 bg-blue-600 hover:bg-blue-700"
-              onClick={() => {
-                unreadNotifications.forEach((n) => handleRead(n.id));
-              }}
-            >
-              Hammasini o'qish
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
+	const handleReadAll = async () => {
+		if (!unreadNotifications.length || isReadingAll) return
+
+		try {
+			setIsReadingAll(true)
+			await Promise.all(
+				unreadNotifications.map(item => {
+					const { type, ...rest } = item
+					const payloads = {
+						...rest,
+						is_read: true,
+					}
+					return editnotif({ id: item.id, payloads }).unwrap()
+				}),
+			)
+
+			setNotifications(prev => prev.map(item => ({ ...item, is_read: true })))
+			toast.success(t('notifications.readAllSuccess'))
+		} catch (err) {
+			console.log(err, 'err')
+			toast.error(t('notifications.readAllError'))
+		} finally {
+			setIsReadingAll(false)
+			setReadingId(null)
+		}
+	}
+
+	const renderNotificationList = list => {
+		if (isLoading) {
+			return (
+				<div className='h-72 flex items-center justify-center'>
+					<Spin size='large' />
+				</div>
+			)
+		}
+
+		if (!list.length) {
+			return <Empty description={t('notifications.notFound')} />
+		}
+
+		return (
+			<List
+				dataSource={list}
+				split={false}
+				renderItem={item => {
+					const meta = TYPE_META[item.type] || TYPE_META.default
+					const createdText = formatDate(item.created_at || item.createdAt)
+
+					return (
+						<List.Item key={item.id} style={{ padding: 0, marginBottom: 12 }}>
+							<Card
+								size='small'
+								style={{
+									width: '100%',
+									background: meta.bg,
+									borderColor: meta.border,
+									opacity: item.is_read ? 0.75 : 1,
+									borderRadius: 14,
+								}}
+							>
+								<Space
+									align='start'
+									size={12}
+									style={{ width: '100%', justifyContent: 'space-between' }}
+								>
+									<Space align='start' size={12}>
+										<Avatar
+											icon={meta.icon}
+											style={{ backgroundColor: 'white', color: meta.color }}
+										/>
+
+										<div>
+											<Text strong>{item.title}</Text>
+											<div>
+												<Text type='secondary'>{item.message}</Text>
+											</div>
+											<Space
+												size={6}
+												style={{ marginTop: 8, flexWrap: 'wrap' }}
+											>
+												<Tag color={meta.tag}>{meta.label}</Tag>
+												{item.is_read ? (
+													<Tag icon={<CheckCircleFilled />} color='default'>
+														{t('notifications.read')}
+													</Tag>
+												) : (
+													<Tag color='processing'>{t('notifications.new')}</Tag>
+												)}
+												{createdText && (
+													<Tag icon={<ClockCircleOutlined />} color='default'>
+														{createdText}
+													</Tag>
+												)}
+											</Space>
+										</div>
+									</Space>
+
+									{!item.is_read && (
+										<Button
+											type='primary'
+											size='small'
+											loading={isMutating && readingId === item.id}
+											onClick={() => handleRead(item)}
+										>
+											{t('notifications.readAction')}
+										</Button>
+									)}
+								</Space>
+							</Card>
+						</List.Item>
+					)
+				}}
+			/>
+		)
+	}
+
+	const tabItems = [
+		{
+			key: 'all',
+			label: `${t('notifications.allTab')} (${notifications.length})`,
+			children: renderNotificationList(notifications),
+		},
+		{
+			key: 'unread',
+			label: `${t('notifications.newTab')} (${unreadNotifications.length})`,
+			children: renderNotificationList(unreadNotifications),
+		},
+	]
+
+	return (
+		<>
+			{showTrigger && (
+				<div className='fixed bottom-6 right-6 z-40'>
+					<Tooltip title={t('notifications.tooltip')}>
+						<Badge count={unreadNotifications.length} size='small'>
+							<Button
+								type='primary'
+								shape='circle'
+								size='large'
+								onClick={() => handleModalOpenChange(true)}
+								icon={<BellOutlined />}
+								style={{
+									width: 56,
+									height: 56,
+									boxShadow: '0 14px 30px rgba(37, 99, 235, 0.35)',
+								}}
+							/>
+						</Badge>
+					</Tooltip>
+				</div>
+			)}
+
+			<Modal
+				title={
+					<Space>
+						<BellOutlined style={{ color: '#2563eb' }} />
+						<Title level={5} style={{ margin: 0 }}>
+							{t('notifications.title')}
+						</Title>
+						<Tag color='blue'>
+							{notifications.length} {t('notifications.total')}
+						</Tag>
+						<Tag color='cyan'>
+							{unreadNotifications.length} {t('notifications.new')}
+						</Tag>
+					</Space>
+				}
+				open={isOpen}
+				onCancel={() => handleModalOpenChange(false)}
+				width={920}
+				centered
+				style={{ top: 20 }}
+				footer={[
+					<Button key='close' onClick={() => handleModalOpenChange(false)}>
+						{t('notifications.close')}
+					</Button>,
+					<Button
+						key='read-all'
+						type='primary'
+						onClick={handleReadAll}
+						disabled={!unreadNotifications.length}
+						loading={isReadingAll}
+					>
+						{t('notifications.readAll')}
+					</Button>,
+				]}
+			>
+				<Tabs
+					activeKey={activeTab}
+					onChange={setActiveTab}
+					items={tabItems}
+					style={{ marginTop: 8 }}
+				/>
+			</Modal>
+		</>
+	)
 }

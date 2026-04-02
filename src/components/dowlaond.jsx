@@ -1,11 +1,13 @@
+import { useLanguage } from '@/context/language-context'
 import styled from 'styled-components'
 import pdf from '../../public/logo.png'
 
 const DowloandsButton = () => {
+	const { t } = useLanguage()
 	return (
 		<StyledWrapper>
 			<a href={pdf} download='marketing.pdf' className='buttonDownload'>
-				Dastur haqidagi qo'llanmani saqlash
+				{t('program.downloadGuide')}
 			</a>
 		</StyledWrapper>
 	)

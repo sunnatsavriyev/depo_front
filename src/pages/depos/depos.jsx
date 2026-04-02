@@ -25,8 +25,10 @@ import dayjs from "dayjs";
 import { Eye } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useLanguage } from "@/context/language-context";
 
 export default function Depos() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const { id } = useParams();
@@ -98,14 +100,14 @@ export default function Depos() {
   }
   const columns = [
     {
-      title: "ID",
+      title: t("depoHarakat.columns.id"),
       dataIndex: "id",
       key: "id",
       width: 80,
       sorter: (a, b) => a.id - b.id,
     },
     {
-      title: "Harakat tarkibi",
+      title: t("depoHarakat.columns.rollingStock"),
       key: "tarkib_raqami",
       width: 250,
       render: (_, record) => (
@@ -127,7 +129,7 @@ export default function Depos() {
         ),
     },
     {
-      title: "Turi",
+      title: t("depoHarakat.columns.type"),
       dataIndex: "turi",
       key: "turi",
       width: 150,
@@ -140,7 +142,7 @@ export default function Depos() {
       onFilter: (value, record) => record.turi === value,
     },
     {
-      title: "Ishga tushgan yili",
+      title: t("depoHarakat.columns.startYear"),
       dataIndex: "ishga_tushgan_vaqti",
       key: "ishga_tushgan_vaqti",
       width: 150,
@@ -150,7 +152,7 @@ export default function Depos() {
       },
     },
     {
-      title: "Eksplutatsiya yili",
+      title: t("depoHarakat.columns.operationalYear"),
       dataIndex: "eksplutatsiya_vaqti",
       key: "eksplutatsiya_vaqti",
       width: 150,
@@ -160,7 +162,7 @@ export default function Depos() {
       },
     },
     {
-      title: "Holati",
+      title: t("depoHarakat.columns.status"),
       dataIndex: "holati",
       key: "holati",
       width: 150,
@@ -188,18 +190,18 @@ export default function Depos() {
           }}
         >
           {record.holati === "Nosozlikda"
-            ? "Nosozlikda"
+            ? t("depoHarakat.status.defect")
             : record.holati === "Soz_holatda"
-            ? "Soz holatda"
+            ? t("depoHarakat.status.operational")
             : record.holati === "Texnik_korikda"
-            ? "Texnik ko'rikda"
+            ? t("depoHarakat.status.inspection")
             : "-"}{" "}
           {/* default */}
         </span>
       ),
     },
     {
-      title: "Yaratuvchi",
+      title: t("depoHarakat.columns.creator"),
       key: "created_by",
       width: 100,
       render: (_, record) => (
@@ -211,7 +213,7 @@ export default function Depos() {
       ),
     },
     {
-      title: "Yaratilgan sana",
+      title: t("depoHarakat.columns.createdAt"),
       dataIndex: "created_at",
       key: "created_at",
       width: 150,
@@ -224,13 +226,13 @@ export default function Depos() {
       sorter: (a, b) => dayjs(a.created_at).unix() - dayjs(b.created_at).unix(),
     },
     {
-      title: "Ko'rish",
+      title: t("depoHarakat.columns.view"),
       key: "actions",
       width: 150,
       fixed: "right",
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="Ko'rish">
+          <Tooltip title={t("depoHarakat.tooltips.view")}>
             <Button
               type="text"
               icon={<Eye style={{ color: "#5E78D9" }} />}
@@ -265,7 +267,7 @@ export default function Depos() {
                   count={
                     <span className="flex items-center text-sm font-medium text-blue-600">
                       <CheckCircleOutlined className="text-white text-xs pr-1" />
-                      faol
+                      {t("depoHarakat.badgeActive")}
                     </span>
                   }
                   style={{
@@ -278,12 +280,12 @@ export default function Depos() {
               </div>
 
               <p className="text-white font-bold text-xl">
-                deposidagi barcha harakat tarkiblari
+                {t("depoHarakat.cardSubtitle")}
               </p>
             </div>
           </div>
           <Input.Search
-            placeholder="Tarkib raqami bo‘yicha qidirish..."
+            placeholder={t("depoHarakat.searchPlaceholder")}
             allowClear
             onSearch={(value) => {
               setPagination((prev) => ({ ...prev, current: 1 }));
@@ -301,7 +303,7 @@ export default function Depos() {
               onClick={handlepdf}
               size="large"
             >
-              Export PDF
+              {t("depoHarakat.exportPdf")}
             </Button>
             <Button
               variant="solid"
@@ -311,7 +313,7 @@ export default function Depos() {
               loading={isFetching}
               onClick={handleExport}
             >
-              Export Excel
+              {t("depoHarakat.exportExcel")}
             </Button>
           </div>
         </div>
@@ -330,7 +332,11 @@ export default function Depos() {
                 pageSize: pagination.pageSize,
                 total: filteredData?.length || 0,
                 showTotal: (total, range) =>
-                  `${range[0]}-${range[1]} dan jami ${total} ta`,
+                  t("common.pagination.showTotal", {
+                    from: range[0],
+                    to: range[1],
+                    total,
+                  }),
               }}
               onChange={handleTableChange} // 🔹 MUHIM QO‘SHILISH
               scroll={{ x: 1200 }}
@@ -341,10 +347,10 @@ export default function Depos() {
                     description={
                       <div className="text-center py-8">
                         <h3 className="text-lg font-medium text-gray-900 mb-2">
-                          Hech narsa topilmadi
+                          {t("common.emptyTitle")}
                         </h3>
                         <p className="text-gray-500">
-                          Hozircha ma'lumotlar mavjud emas
+                          {t("common.emptyDescription")}
                         </p>
                       </div>
                     }

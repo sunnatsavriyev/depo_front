@@ -13,8 +13,10 @@ import { CloudDownloadOutlined } from "@ant-design/icons";
 import { toast, Toaster } from "sonner";
 import NosozlikHarakatTarkibi from "./nosozlikHarakatTarkibi";
 import GoBack from "@/components/GoBack";
+import { useLanguage } from "@/context/language-context";
 
 const HarakatTarkibiHaqida = () => {
+  const { t } = useLanguage();
   const { id } = useParams();
   const { data, isLoading, isError, error } = useGetOneDepoQuery(id);
   const [exportPDF, { isFetching: pdfLoading }] = useLazyExportPDFDataQuery();
@@ -22,7 +24,7 @@ const HarakatTarkibiHaqida = () => {
     useLazyExportExcelDataQuery();
   const handlepdf = async () => {
     const blob = await exportPDF(id).unwrap();
-    toast.success("Pdf fayli muvaffaqiyatli yuklandi");
+    toast.success(t("harakatTarkibiHaqida.pdfSuccessMsg"));
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -54,9 +56,10 @@ const HarakatTarkibiHaqida = () => {
     console.error("Depo ma'lumotini olishda xatolik:", error);
     return (
       <div className="w-full h-screen flex flex-col justify-center items-center text-center">
-        <Empty description="Depo ma'lumoti topilmadi" />
+        <Empty description={t("harakatTarkibiHaqida.notFound")} />
         <p className="text-gray-500 mt-2">
-          Status: {error?.status || "no-status"}
+          {t("korikJournal.texnik.toasts.statusPrefix")}
+          {error?.status || "no-status"}
         </p>
       </div>
     );
@@ -65,7 +68,7 @@ const HarakatTarkibiHaqida = () => {
   if (!data) {
     return (
       <div className="w-full h-screen flex justify-center items-center">
-        <Empty description="Ma'lumot mavjud emas" />
+        <Empty description={t("harakatTarkibiHaqida.noDataMsg")} />
       </div>
     );
   }
@@ -102,13 +105,13 @@ const HarakatTarkibiHaqida = () => {
                 </motion.h2>
                 <div className="flex items-center gap-2 text-sm text-white/80">
                   <Info className="w-4 h-4" />
-                  <p>Harakat tarkibi haqida barcha ma’lumotlar</p>
+                  <p>{t("harakatTarkibiHaqida.descriptions.title")}</p>
                 </div>
               </div>
             </div>
             <div>
               <Space size="middle">
-                <Tooltip title="Harakat tarkibining texnik ko'riklar ko'rsatkichi excel shaklda">
+                <Tooltip title={t("harakatTarkibiHaqida.texnikExcelTooltip")}>
                   <Button
                     variant="solid"
                     color="green"
@@ -119,10 +122,10 @@ const HarakatTarkibiHaqida = () => {
                       handleExport();
                     }}
                   >
-                    Excel fayl yuklash
+                    {t("harakatTarkibiHaqida.excelDownload")}
                   </Button>
                 </Tooltip>
-                <Tooltip title="Harakat tarkibining texnik ko'riklar ko'rsatkichi pdf shaklda">
+                <Tooltip title={t("harakatTarkibiHaqida.texnikPdfTooltip")}>
                   <Button
                     variant="solid"
                     color="volcano"
@@ -131,7 +134,7 @@ const HarakatTarkibiHaqida = () => {
                     onClick={() => handlepdf()}
                     icon={<CloudDownloadOutlined />}
                   >
-                    PDF fayl yuklash
+                    {t("harakatTarkibiHaqida.pdfDownload")}
                   </Button>
                 </Tooltip>
               </Space>
@@ -157,57 +160,57 @@ const HarakatTarkibiHaqida = () => {
           {/* Ma'lumotlar */}
           <div className="flex-1">
             <Descriptions
-              title="Depo tafsilotlari"
+              title={t("harakatTarkibiHaqida.descriptions.title")}
               bordered
               column={1}
               size="middle"
             >
-              <Descriptions.Item label="Harakat tarkibi raqami">
+              <Descriptions.Item label={t("harakatTarkibiHaqida.descriptions.stockNumber")}>
                 {data?.tarkib_raqami || "-"}
               </Descriptions.Item>
-              <Descriptions.Item label="Turi">
+              <Descriptions.Item label={t("harakatTarkibiHaqida.descriptions.type")}>
                 {data?.turi || "-"}
               </Descriptions.Item>
-              <Descriptions.Item label="Holati">
+              <Descriptions.Item label={t("harakatTarkibiHaqida.descriptions.status")}>
                 {(() => {
                   let colorClass = "";
                   let text = "";
                   switch (data?.holati) {
                     case "Soz_holatda":
                       colorClass = "text-green-600 p-2 bg-green-200";
-                      text = "Soz holatda";
+                      text = t("harakatTarkibiHaqida.status.operational");
                       break;
                     case "Nosozlikda":
                       colorClass = "text-red-600 p-2 bg-red-200";
-                      text = "Nosozlikda";
+                      text = t("harakatTarkibiHaqida.status.defective");
                       break;
                     case "Texnik_korikda":
                       colorClass = "text-yellow-700 p-2 bg-yellow-200";
-                      text = "Texnik ko'rikda";
+                      text = t("harakatTarkibiHaqida.status.inspection");
                       break;
                     default:
                       colorClass = "text-gray-600 p-2 bg-gray-300";
-                      text = "No'malum";
+                      text = t("harakatTarkibiHaqida.status.unknown");
                   }
                   return (
                     <span className={`${colorClass} rounded-2xl`}>{text}</span>
                   );
                 })()}
               </Descriptions.Item>
-              <Descriptions.Item label="Ishga tushgan yili">
+              <Descriptions.Item label={t("harakatTarkibiHaqida.descriptions.startYear")}>
                 {data.ishga_tushgan_vaqti
                   ? new Date(data.ishga_tushgan_vaqti).getFullYear()
                   : "—"}
               </Descriptions.Item>
-              <Descriptions.Item label="Ekspluatatsiya yili">
+              <Descriptions.Item label={t("harakatTarkibiHaqida.descriptions.operationalYear")}>
                 {data.eksplutatsiya_vaqti
                   ? new Date(data.eksplutatsiya_vaqti).getFullYear()
                   : "—"}
               </Descriptions.Item>
-              <Descriptions.Item label="Depo nomi">
+              <Descriptions.Item label={t("harakatTarkibiHaqida.descriptions.depotName")}>
                 {data?.depo || "-"}
               </Descriptions.Item>
-              <Descriptions.Item label="Yaratilgan sana">
+              <Descriptions.Item label={t("harakatTarkibiHaqida.descriptions.createdAt")}>
                 {data?.created_at
                   ? (() => {
                       const date = new Date(data.created_at);
@@ -221,7 +224,7 @@ const HarakatTarkibiHaqida = () => {
                     })()
                   : "-"}
               </Descriptions.Item>
-              <Descriptions.Item label="Yaratgan shaxs">
+              <Descriptions.Item label={t("harakatTarkibiHaqida.descriptions.createdBy")}>
                 {data?.created_by || "-"}
               </Descriptions.Item>
             </Descriptions>

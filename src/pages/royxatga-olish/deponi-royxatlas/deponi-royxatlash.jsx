@@ -26,8 +26,10 @@ import {
 import Loading from "@/components/loading/loading";
 import GoBack from "@/components/GoBack";
 import { toast, Toaster } from "sonner";
+import { useLanguage } from "@/context/language-context";
 
 export default function DepTable() {
+  const { t } = useLanguage();
   const [isEditModal, setIsEditModal] = useState(false);
   const [editingDepo, setEditingDepo] = useState(null); // tahrir qilinayotgan depo
   const [formEdit] = Form.useForm();
@@ -49,12 +51,12 @@ export default function DepTable() {
 
     try {
       await addDep(formData).unwrap();
-      toast.success("Depo muvaffaqiyatli qo‘shildi!");
+      toast.success(t("depoList.toasts.addSuccess"));
       SetIsAddModal(false);
       formAdd.resetFields();
     } catch (err) {
       console.error("Xato:", err);
-      toast.error("Xatolik yuz berdi!");
+      toast.error(t("depoList.toasts.addError"));
     }
   };
   if (isLoading || load || loadders) {
@@ -84,7 +86,7 @@ export default function DepTable() {
 
   const columns = [
     {
-      title: "№",
+      title: t("depoList.columns.index"),
       dataIndex: "index",
       key: "index",
       align: "center",
@@ -92,7 +94,7 @@ export default function DepTable() {
       render: (_, __, index) => <strong>{index + 1}</strong>,
     },
     {
-      title: "Depo nomi",
+      title: t("depoList.columns.depotName"),
       key: "depo_nomi",
       width: 200,
       render: (_, record) => (
@@ -115,7 +117,7 @@ export default function DepTable() {
         ),
     },
     {
-      title: "Qisqacha nomi",
+      title: t("depoList.columns.shortName"),
       dataIndex: "qisqacha_nomi",
       key: "qisqacha_nomi",
       width: 150,
@@ -126,7 +128,7 @@ export default function DepTable() {
       onFilter: (value, record) => record.qisqacha_nomi === value,
     },
     {
-      title: "Depo rahbari",
+      title: t("depoList.columns.manager"),
       dataIndex: "depo_rahbari",
       key: "depo_rahbari",
       width: 150,
@@ -135,7 +137,7 @@ export default function DepTable() {
       ),
     },
     {
-      title: "Joylashuvi",
+      title: t("depoList.columns.location"),
       dataIndex: "joylashuvi",
       key: "joylashuvi",
       width: 150,
@@ -144,7 +146,7 @@ export default function DepTable() {
       ),
     },
     {
-      title: "Yaratilgan sana",
+      title: t("depoList.columns.createdAt"),
       dataIndex: "created_at",
       key: "created_at",
       width: 150,
@@ -157,13 +159,13 @@ export default function DepTable() {
       sorter: (a, b) => dayjs(a.created_at).unix() - dayjs(b.created_at).unix(),
     },
     {
-      title: "Amallar",
+      title: t("depoList.columns.actions"),
       key: "actions",
       width: 150,
       fixed: "right",
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="Tahrirlash">
+          <Tooltip title={t("depoList.tooltips.edit")}>
             <Button
               type="text"
               icon={<EditOutlined />}
@@ -183,7 +185,7 @@ export default function DepTable() {
         <div className="p-4 border-b border-gray-200 w-full flex justify-between items-center">
           <div className="flex items-center gap-4 justify-center">
             <h1 className="text-3xl font-bold text-gray-900">
-              Depolarni ro'yxatga olish
+              {t("depoList.pageTitle")}
             </h1>
           </div>
           <Button
@@ -192,7 +194,7 @@ export default function DepTable() {
             icon={<PlusOutlined />}
             onClick={handleAdd}
           >
-            Qo'shish
+            {t("depoList.addButton")}
           </Button>
         </div>
 
@@ -211,10 +213,10 @@ export default function DepTable() {
                   description={
                     <div className="text-center py-8">
                       <h3 className="text-lg font-medium text-gray-900 mb-2">
-                        Hech narsa topilmadi
+                        {t("common.emptyTitle")}
                       </h3>
                       <p className="text-gray-500">
-                        Hozircha ma'lumotlar mavjud emas
+                        {t("common.emptyDescription")}
                       </p>
                     </div>
                   }
@@ -228,11 +230,11 @@ export default function DepTable() {
 
       {/* Edit Modal */}
       <Modal
-        title="Deponi tahrirlash"
+        title={t("depoList.modals.editTitle")}
         open={isEditModal}
         onCancel={() => setIsEditModal(false)}
-        okText="Saqlash"
-        cancelText="Bekor qilish"
+        okText={t("depoList.modals.save")}
+        cancelText={t("depoList.modals.cancel")}
         onOk={() => formEdit.submit()} // shu ok submit qiladi
       >
         <Form
@@ -250,47 +252,56 @@ export default function DepTable() {
 
             try {
               await updateDepo({ id: editingDepo.id, data: formData }).unwrap();
-              toast.success("Depo muvaffaqiyatli tahrirlandi!");
+              toast.success(t("depoList.toasts.editSuccess"));
               setIsEditModal(false);
             } catch (err) {
               console.error(err);
-              toast.error("Xatolik yuz berdi!");
+              toast.error(t("depoList.toasts.editError"));
             }
           }}
         >
           <Form.Item
             name="depo_nomi"
-            label="Depo nomi"
-            rules={[{ required: true }]}
+            label={t("depoList.form.depotNameLabel")}
+            rules={[
+              { required: true, message: t("depoList.form.depotNameRequired") },
+            ]}
           >
             <Input />
           </Form.Item>
           <Form.Item
             name="depo_rahbari"
-            label="Depo rahbari"
+            label={t("depoList.form.depotManagerLabel")}
             rules={[
-              { required: true, message: "Depo rahbarini kiritish majburiy!" },
+              {
+                required: true,
+                message: t("depoList.form.depotManagerRequired"),
+              },
             ]}
           >
-            <Input placeholder="Depo rahbarini yozing..." />
+            <Input placeholder={t("depoList.form.depotManagerPlaceholder")} />
           </Form.Item>
           <Form.Item
             name="qisqacha_nomi"
-            label="Qisqacha nomi"
-            rules={[{ required: true }]}
+            label={t("depoList.form.shortNameLabel")}
+            rules={[
+              { required: true, message: t("depoList.form.shortNameRequired") },
+            ]}
           >
             <Input />
           </Form.Item>
           <Form.Item
             name="joylashuvi"
-            label="Manzil"
-            rules={[{ required: true }]}
+            label={t("depoList.form.addressLabel")}
+            rules={[
+              { required: true, message: t("depoList.form.addressRequired") },
+            ]}
           >
             <Input />
           </Form.Item>
           <Form.Item
             name="rasm"
-            label="Depo rasmi"
+            label={t("depoList.form.imageLabel")}
             valuePropName="fileList"
             getValueFromEvent={(e) => (Array.isArray(e) ? e : e?.fileList)}
           >
@@ -300,7 +311,9 @@ export default function DepTable() {
               maxCount={1}
               beforeUpload={() => false} // faylni avtomatik yubormaymiz
             >
-              <Button icon={<UploadOutlined />}>Rasm yuklash</Button>
+              <Button icon={<UploadOutlined />}>
+                {t("depoList.form.uploadButton")}
+              </Button>
             </Upload>
           </Form.Item>
         </Form>
@@ -308,59 +321,70 @@ export default function DepTable() {
 
       {/* View Modal */}
       <Modal
-        title="Depo qo'shish"
+        title={t("depoList.modals.addTitle")}
         open={isAddModal}
         onCancel={() => {
           SetIsAddModal(false);
           formAdd.resetFields();
         }}
-        okText="Saqlash"
-        cancelText="Bekor qilish"
+        okText={t("depoList.modals.save")}
+        cancelText={t("depoList.modals.cancel")}
         width={600}
         onOk={() => formAdd.submit()} // shu submit qiladi
       >
         <Form form={formAdd} layout="vertical" onFinish={handleSubmit}>
           <Form.Item
             name="depo_nomi"
-            label="Depo nomi"
+            label={t("depoList.form.depotNameLabel")}
             rules={[
-              { required: true, message: "Depo nomini kiritish majburiy!" },
+              {
+                required: true,
+                message: t("depoList.form.depotNameRequired"),
+              },
             ]}
           >
-            <Input placeholder="Depo nomini yozing..." />
+            <Input placeholder={t("depoList.form.depotNamePlaceholder")} />
           </Form.Item>
 
           <Form.Item
             name="qisqacha_nomi"
-            label="Qisqacha nomi"
+            label={t("depoList.form.shortNameLabel")}
             rules={[
-              { required: true, message: "Qisqacha nomini kiritish majburiy!" },
+              {
+                required: true,
+                message: t("depoList.form.shortNameRequired"),
+              },
             ]}
           >
-            <Input placeholder="Qisqacha nomini yozing..." />
+            <Input placeholder={t("depoList.form.shortNamePlaceholder")} />
           </Form.Item>
 
           <Form.Item
             name="depo_rahbari"
-            label="Depo rahbari"
+            label={t("depoList.form.depotManagerLabel")}
             rules={[
-              { required: true, message: "Depo rahbarini kiritish majburiy!" },
+              {
+                required: true,
+                message: t("depoList.form.depotManagerRequired"),
+              },
             ]}
           >
-            <Input placeholder="Depo rahbarini yozing..." />
+            <Input placeholder={t("depoList.form.depotManagerPlaceholder")} />
           </Form.Item>
 
           <Form.Item
             name="joylashuvi"
-            label="Manzili"
-            rules={[{ required: true, message: "Manzilni kiritish majburiy!" }]}
+            label={t("depoList.form.addressLabel")}
+            rules={[
+              { required: true, message: t("depoList.form.addressRequired") },
+            ]}
           >
-            <Input placeholder="Manzilni yozing..." />
+            <Input placeholder={t("depoList.form.addressPlaceholder")} />
           </Form.Item>
 
           <Form.Item
             name="rasm"
-            label="Depo rasmi"
+            label={t("depoList.form.imageLabel")}
             valuePropName="fileList"
             getValueFromEvent={(e) => (Array.isArray(e) ? e : e && e.fileList)}
           >
@@ -370,7 +394,9 @@ export default function DepTable() {
               maxCount={1}
               beforeUpload={() => false}
             >
-              <Button icon={<UploadOutlined />}>Rasm yuklash</Button>
+              <Button icon={<UploadOutlined />}>
+                {t("depoList.form.uploadButton")}
+              </Button>
             </Upload>
           </Form.Item>
         </Form>

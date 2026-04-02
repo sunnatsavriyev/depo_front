@@ -18,8 +18,10 @@ import {
   useGetTamirForTexnikKorikQuery,
   useLazyExportPDFnosozQuery,
 } from "@/services/api";
+import { useLanguage } from "@/context/language-context";
 
 export default function NosozlikHarakatTarkibi() {
+  const { t } = useLanguage();
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -42,29 +44,29 @@ export default function NosozlikHarakatTarkibi() {
       document.body.appendChild(a);
       a.click();
       a.remove();
-      toast.success("PDF fayli muvaffaqiyatli yuklandi");
+      toast.success(t("harakatTarkibiHaqida.pdfSuccess"));
     } catch (error) {
-      toast.error("PDF yuklashda xatolik yuz berdi");
+      toast.error(t("harakatTarkibiHaqida.pdfError"));
     }
   };
 
   // 🔹 Jadval ustunlari
   const columns = [
     {
-      title: "№",
+      title: t("harakatTarkibiHaqida.columns.index"),
       dataIndex: "index",
       key: "index",
       width: 80,
       render: (_, __, index) => index + 1,
     },
     {
-      title: "Nosozlik sababi",
+      title: t("harakatTarkibiHaqida.columns.cause"),
       dataIndex: "nosozlik_turi",
       key: "nosozlik_turi",
       width: 250,
     },
     {
-      title: "Nosozlikka kirgan vaqti",
+      title: t("harakatTarkibiHaqida.columns.enteredAt"),
       dataIndex: "created_at",
       key: "created_at",
       width: 180,
@@ -76,7 +78,7 @@ export default function NosozlikHarakatTarkibi() {
       ),
     },
     {
-      title: "Nosozlikdan chiqgan vaqti",
+      title: t("harakatTarkibiHaqida.columns.exitedAt"),
       dataIndex: "chiqqan_vaqti",
       key: "chiqqan_vaqti",
       width: 180,
@@ -88,14 +90,14 @@ export default function NosozlikHarakatTarkibi() {
       ),
     },
     {
-      title: "Yuklash",
+      title: t("harakatTarkibiHaqida.columns.download"),
       key: "download",
       width: 200,
       fixed: "right",
       render: (_, record) => (
         <Space size="small">
           {/* Akt fayl yuklash */}
-          <Tooltip title="Akt faylini yuklab olish">
+          <Tooltip title={t("harakatTarkibiHaqida.tooltips.aktDownload")}>
             <Button
               type="default"
               icon={<CloudDownloadOutlined />}
@@ -106,15 +108,15 @@ export default function NosozlikHarakatTarkibi() {
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
-                toast.success("Akt fayli muvaffaqiyatli yuklandi");
+                toast.success(t("harakatTarkibiHaqida.aktSuccess"));
               }}
             >
-              Akt fayl
+              {t("harakatTarkibiHaqida.aktFile")}
             </Button>
           </Tooltip>
 
           {/* PDF fayl yuklash */}
-          <Tooltip title="Dastur ishlab chiqargan PDF faylni yuklab olish">
+          <Tooltip title={t("harakatTarkibiHaqida.tooltips.pdfDownload")}>
             <Button
               type="primary"
               icon={<CloudDownloadOutlined />}
@@ -122,25 +124,25 @@ export default function NosozlikHarakatTarkibi() {
               disabled={record?.steps?.results?.length === 1}
               onClick={() => handlepdf(record.id)}
             >
-              PDF
+              {t("harakatTarkibiHaqida.pdf")}
             </Button>
           </Tooltip>
         </Space>
       ),
     },
     {
-      title: "Batafsil ko‘rish",
+      title: t("harakatTarkibiHaqida.columns.view"),
       key: "actions",
       width: 150,
       fixed: "right",
       render: (_, record) => (
-        <Tooltip title="Batafsil ma'lumotni ko‘rish">
+        <Tooltip title={t("harakatTarkibiHaqida.tooltips.viewDetails")}>
           <Button
             type="dashed"
             icon={<EyeFilled />}
             onClick={() => handleWindows(record.id)}
           >
-            Ko‘rish
+            {t("harakatTarkibiHaqida.viewButton")}
           </Button>
         </Tooltip>
       ),
@@ -166,11 +168,11 @@ export default function NosozlikHarakatTarkibi() {
               <Wrench className="h-5 w-5 text-red-500" />
             </div>
             <CardTitle className="text-2xl font-bold">
-              Nosozliklar tarixi
+              {t("harakatTarkibiHaqida.nosozlikTitle")}
             </CardTitle>
           </div>
           <CardDescription className="text-base">
-            Nosozliklarning oxirgi 5 ta ro‘yxati
+            {t("harakatTarkibiHaqida.nosozlikSubtitle")}
           </CardDescription>
         </CardHeader>
 
@@ -187,7 +189,7 @@ export default function NosozlikHarakatTarkibi() {
             <Empty
               description={
                 <span className="text-gray-500">
-                  Hozircha ma’lumot mavjud emas
+                  {t("harakatTarkibiHaqida.noData")}
                 </span>
               }
               image={Empty.PRESENTED_IMAGE_SIMPLE}
@@ -200,7 +202,7 @@ export default function NosozlikHarakatTarkibi() {
             type="primary"
             onClick={() => navigate(`/nosozliklar-data/${id}`)}
           >
-            Batafsil ko‘rish <ArrowRightOutlined />
+            {t("harakatTarkibiHaqida.viewAll")} <ArrowRightOutlined />
           </Button>
         </div>
       </Card>
