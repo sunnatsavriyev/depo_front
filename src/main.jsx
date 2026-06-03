@@ -79,6 +79,10 @@ function DynamicRouter() {
 					element: <TexnikAddDetails />,
 				},
 				{
+					path: "/hozirgi-nosozliklar/texnik-ko'rik-qoshish/texnik-korik-details/:ide/",
+					element: <TexnikAddDetails />,
+				},
+				{
 					path: "/texnik-ko'rik-qoshish/texnik-korik-details/:ide/",
 					element: <TexnikAddDetails />,
 				},
@@ -97,6 +101,10 @@ function DynamicRouter() {
 				},
 				{
 					path: "/hozirgi-texnik-ko'riklar/defective-details/:defective_id/",
+					element: <NosozDetails />,
+				},
+				{
+					path: '/hozirgi-nosozliklar/defective-details/:defective_id/',
 					element: <NosozDetails />,
 				},
 				{

@@ -4,7 +4,7 @@ export const api = createApi({
 	reducerPath: 'api',
 	baseQuery: async (args, api, extraOptions) => {
 		const base = fetchBaseQuery({
-			baseUrl: 'http://88.88.150.151:8090/api/',
+			baseUrl: 'http://88.88.0.151:8090/api/',
 			credentials: 'include',
 			prepareHeaders: headers => {
 				const token = localStorage.getItem('tokens')

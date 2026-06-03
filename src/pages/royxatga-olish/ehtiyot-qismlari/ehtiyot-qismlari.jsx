@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Table,
   Button,
@@ -29,9 +29,25 @@ import Loading from "@/components/loading/loading";
 import { toast, Toaster } from "sonner";
 import GoBack from "@/components/GoBack";
 import { useLanguage } from "@/context/language-context";
+import {
+  buildUnitSelectOptions,
+  EHTIYOT_UNIT_BADGE_DEFAULT,
+  EHTIYOT_UNIT_BADGE_STYLES,
+} from "./ehtiyot-unit-keys";
 
 export default function Ehtiyotqismlar() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+
+  const unitSelectOptions = useMemo(
+    () => buildUnitSelectOptions(t),
+    [language, t]
+  );
+
+  const getUnitLabel = (birligi) => {
+    const path = `ehtiyotQismlar.units.${birligi}`;
+    const label = t(path);
+    return label === path ? birligi : label;
+  };
   const [isEditModal, setIsEditModal] = useState(false);
   const [editingDepo, setEditingDepo] = useState(null); // tahrir qilinayotgan depo
   const [formEdit] = Form.useForm();
@@ -167,48 +183,22 @@ export default function Ehtiyotqismlar() {
         })
       ),
       onFilter: (value, record) => record?.birligi === value,
-      render: (_, record) => (
-        <span
-          style={{
-            backgroundColor:
-              record.birligi === "dona"
-                ? "#FEE2E2" // red-100
-                : record.birligi === "para"
-                ? "#DBEAFE" // blue-100
-                : record.birligi === "litr"
-                ? "#CCFBF1" // teal-100
-                : record.birligi === "metr"
-                ? "#FFEDD5" // orange-100
-                : "#F3F4F6", // gray-100 (default)
-
-            color:
-              record.birligi === "dona"
-                ? "#B91C1C" // red-700
-                : record.birligi === "para"
-                ? "#1D4ED8" // blue-700
-                : record.birligi === "litr"
-                ? "#0F766E" // teal-700
-                : record.birligi === "metr"
-                ? "#9A3412" // orange-800
-                : "#374151", // gray-700 (default)
-
-            padding: "2px 6px",
-            borderRadius: "6px",
-            fontWeight: 500,
-          }}
-        >
-          {record.jami_miqdor}{" "}
-          {record.birligi === "dona"
-            ? t("ehtiyotQismlar.units.dona")
-            : record.birligi === "para"
-            ? t("ehtiyotQismlar.units.para")
-            : record.birligi === "litr"
-            ? t("ehtiyotQismlar.units.litr")
-            : record.birligi === "metr"
-            ? t("ehtiyotQismlar.units.metr")
-            : "-"}{" "}
-        </span>
-      ),
+      render: (_, record) => {
+        const badgeStyle =
+          EHTIYOT_UNIT_BADGE_STYLES[record.birligi] || EHTIYOT_UNIT_BADGE_DEFAULT;
+        return (
+          <span
+            style={{
+              ...badgeStyle,
+              padding: "2px 6px",
+              borderRadius: "6px",
+              fontWeight: 500,
+            }}
+          >
+            {record.jami_miqdor} {getUnitLabel(record.birligi)}
+          </span>
+        );
+      },
     },
     {
       title: t("ehtiyotQismlar.columns.creator"),
@@ -394,12 +384,13 @@ export default function Ehtiyotqismlar() {
               { required: true, message: t("ehtiyotQismlar.form.unitSelectRequired") },
             ]}
           >
-            <Select placeholder={t("ehtiyotQismlar.form.unitPlaceholder")}>
-              <Option value="dona">{t("ehtiyotQismlar.units.dona")}</Option>
-              <Option value="para">{t("ehtiyotQismlar.units.para")}</Option>
-              <Option value="metr">{t("ehtiyotQismlar.units.metr")}</Option>
-              <Option value="litr">{t("ehtiyotQismlar.units.litr")}</Option>
-            </Select>
+            <Select
+              placeholder={t("ehtiyotQismlar.form.unitPlaceholder")}
+              options={unitSelectOptions}
+              showSearch
+              optionFilterProp="label"
+              listHeight={320}
+            />
           </Form.Item>
 
           <Form.Item
@@ -464,12 +455,13 @@ export default function Ehtiyotqismlar() {
               { required: true, message: t("ehtiyotQismlar.form.unitSelectRequired") },
             ]}
           >
-            <Select placeholder={t("ehtiyotQismlar.form.unitPlaceholder")}>
-              <Option value="dona">{t("ehtiyotQismlar.units.dona")}</Option>
-              <Option value="para">{t("ehtiyotQismlar.units.para")}</Option>
-              <Option value="metr">{t("ehtiyotQismlar.units.metr")}</Option>
-              <Option value="litr">{t("ehtiyotQismlar.units.litr")}</Option>
-            </Select>
+            <Select
+              placeholder={t("ehtiyotQismlar.form.unitPlaceholder")}
+              options={unitSelectOptions}
+              showSearch
+              optionFilterProp="label"
+              listHeight={320}
+            />
           </Form.Item>
 
           <Form.Item
