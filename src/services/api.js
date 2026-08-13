@@ -70,14 +70,9 @@ export const api = createApi({
             invalidatesTags: ["Depo"],
         }),
         getharakat: builder.query({
-            query: ({ limit = 8, page = 1, search = "" } = {}) => ({
+            query: () => ({
                 url: "/harakat-tarkibi-active/",
                 method: "GET",
-                params: {
-                    limit,
-                    page,
-                    search,
-                },
             }),
             providesTags: ["Depo"],
         }),
